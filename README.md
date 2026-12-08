@@ -102,7 +102,7 @@ components/motion/
   sources/<slug>.json    what the Code tab shows (generated)
 ```
 
-`npm run motion:sources` regenerates the last two from `items/` (it runs automatically before `dev` and `build`). Shared helpers are listed with every component that imports them, with their imports rewritten so the copied files work side by side. A unit test checks that the catalog, the folders and the generated listings agree, that slugs are unique, that copied code imports nothing but React and its own files, and that the total is exactly 100.
+`npm run motion:sources` regenerates the last two from `items/` (it runs automatically before `dev` and `build`). Shared helpers are listed with every component that imports them, with their imports rewritten so the copied files work side by side. A unit test checks that the catalog, the folders and the generated listings agree, that slugs are unique, that Motion components import nothing but React and their own files, that every React UI component's npm packages are declared, and that the Motion collection has exactly 100 entries and the React UI collection 100.
 
 To add a component, add `items/<slug>/` with the three files and an entry in `catalog.ts`, then raise `EXPECTED_TOTAL`.
 
@@ -122,15 +122,15 @@ The gallery's second collection holds working UI patterns built with [Material U
 
 Layerwake has two themes, dark and light, with black, white and neutral grays. The accent follows the same idea in both: the highest-contrast ink. In dark that is snow white with near-black labels; in light it is ink black with white labels. Every app-owned color is a token at the top of `app/layerwake.css`, in one dark set (the default) and one light set that `<html data-theme='light'>` switches on.
 
-| Token | Dark | Light | Use |
-| --- | --- | --- | --- |
-| `--lw-canvas` | `#080808` | `#F5F5F5` | Page and workspace background |
-| `--lw-surface` | `#121212` | `#FFFFFF` | Cards, panels, menus, overlays |
-| `--lw-raised` / `--lw-raised-2` | `#1B1B1B` / `#262626` | `#F0F0F0` / `#E6E6E6` | Hover, nested panels, code panes |
-| `--lw-text` / `-2` / `-3` | `#FFFFFF` / `#B8B8B8` / `#8F8F8F` | `#0A0A0A` / `#404040` / `#666666` | Primary, secondary, tertiary text |
-| `--lw-line` / `--lw-line-strong` | `#303030` / `#474747` | `#E0E0E0` / `#C2C2C2` | Dividers and control outlines |
-| `--lw-accent` / `--lw-on-accent` | `#EAF2FB` / `#080808` | `#111111` / `#FFFFFF` | Primary buttons and selected fills, and the label on them |
-| `--lw-accent-text` | `#DCE9F7` | `#0A0A0A` | Links, focus rings and active indicators |
+| Token                            | Dark                              | Light                             | Use                                                       |
+| -------------------------------- | --------------------------------- | --------------------------------- | --------------------------------------------------------- |
+| `--lw-canvas`                    | `#080808`                         | `#F5F5F5`                         | Page and workspace background                             |
+| `--lw-surface`                   | `#121212`                         | `#FFFFFF`                         | Cards, panels, menus, overlays                            |
+| `--lw-raised` / `--lw-raised-2`  | `#1B1B1B` / `#262626`             | `#F0F0F0` / `#E6E6E6`             | Hover, nested panels, code panes                          |
+| `--lw-text` / `-2` / `-3`        | `#FFFFFF` / `#B8B8B8` / `#8F8F8F` | `#0A0A0A` / `#404040` / `#666666` | Primary, secondary, tertiary text                         |
+| `--lw-line` / `--lw-line-strong` | `#303030` / `#474747`             | `#E0E0E0` / `#C2C2C2`             | Dividers and control outlines                             |
+| `--lw-accent` / `--lw-on-accent` | `#EAF2FB` / `#080808`             | `#111111` / `#FFFFFF`             | Primary buttons and selected fills, and the label on them |
+| `--lw-accent-text`               | `#DCE9F7`                         | `#0A0A0A`                         | Links, focus rings and active indicators                  |
 
 Every text pairing clears 4.5:1 in both themes. Accent marks actions and selection only. Error and warning states use shape and wording instead of a second hue: errors get a solid outline and a round "!" mark, warnings a dashed outline and a triangle. To change the accent (to a blue, say), change `--lw-accent`, `--lw-accent-hover`, `--lw-accent-pressed`, `--lw-on-accent`, `--lw-accent-text`, `--lw-accent-soft` and `--lw-focus` in each set.
 
@@ -163,8 +163,8 @@ Layerwake restyles the browser's real scrollbars with CSS (`app/layerwake.css`):
 | `npm run lint`             | ESLint                                                                                                                                                                                                                         |
 | `npm run verify:layerwake` | Browser run of the whole loop against `out/` (needs Playwright, see below)                                                                                                                                                     |
 | `npm run verify:motion`    | Browser run of the Motion Gallery and scrollbars: every preview and code tab, a primary interaction for each component added after the first 24, reduced motion, mobile, and building all 100 copied examples outside the repo |
-| `npm run verify:theme`     | Browser run of the site-wide theme switch: the circle's origin and size, saved choice and first paint, tab sync, reduced motion and failing transitions, rapid clicks, and edits surviving a switch |
-| `npm run verify:react-ui`  | Browser run of the React UI collection: each entry's main interaction, overlays across a theme switch, phone touch, lazy loading, and copied examples type-checked and run outside the repo |
+| `npm run verify:theme`     | Browser run of the site-wide theme switch: the circle's origin and size, saved choice and first paint, tab sync, reduced motion and failing transitions, rapid clicks, and edits surviving a switch                            |
+| `npm run verify:react-ui`  | Browser run of the React UI collection: each entry's main interaction, overlays across a theme switch, phone touch, lazy loading, and copied examples type-checked and run outside the repo                                    |
 | `npm run motion:sources`   | Regenerate the gallery's source listing (add `-- --check` to verify)                                                                                                                                                           |
 | `npm run demo:capture`     | Regenerate the bundled demo capture from the live demo page                                                                                                                                                                    |
 

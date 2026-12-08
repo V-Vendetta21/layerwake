@@ -1663,3 +1663,514 @@ export async function uiBatchThree(page, check) {
     }
   );
 }
+
+/* ------------------------------------------------- batch 4: IDs 76–100 */
+export async function uiBatchFour(page, check) {
+  const { run, status, wait, option } = uiHelpers(page, check);
+  const said = (c, re, timeout = 4000) =>
+    c
+      .getByRole('status')
+      .filter({ hasText: re })
+      .last()
+      .waitFor({ timeout })
+      .then(
+        () => true,
+        () => false
+      );
+
+  await run(
+    'timezone-comparison-picker',
+    'adds a place and shows its local time',
+    async (c) => {
+      await c.getByRole('combobox', { name: 'Places' }).click();
+      await option('Tokyo').click();
+      await page.keyboard.press('Escape');
+      const tokyo = await c
+        .getByRole('list', { name: 'Local times' })
+        .getByRole('listitem')
+        .filter({ hasText: 'Tokyo' })
+        .innerText();
+      const s = await status(c);
+      // 15:00 in Amsterdam (CET) on 12 Jan 2027 is 23:00 in Tokyo and
+      // 10:00 in Halifax.
+      return [
+        /23:00/.test(tokyo) &&
+          /Outside working hours/.test(tokyo) &&
+          /for 2 of 3 places/.test(s),
+        `${tokyo.replace(/\n/g, ' ')} | ${s}`,
+      ];
+    }
+  );
+
+  await run(
+    'resource-tree-browser',
+    'opens folders by keyboard and shows the chosen file',
+    async (c) => {
+      const tree = c.getByRole('tree', { name: 'Club documents' });
+      await tree.getByRole('treeitem', { name: 'Cormorant' }).click();
+      await page.keyboard.press('ArrowRight');
+      await tree.getByRole('treeitem', { name: 'Engine' }).click();
+      await page.keyboard.press('ArrowRight');
+      await tree.getByRole('treeitem', { name: 'Impeller log.pdf' }).click();
+      const s = await status(c);
+      return [
+        /Boats.*Cormorant.*Engine.*Impeller log\.pdf/s.test(s) &&
+          /PDF, 240 KB/.test(s),
+        s.replace(/\n/g, ' '),
+      ];
+    }
+  );
+
+  await run(
+    'searchable-taxonomy-picker',
+    'search narrows the tree and keeps earlier ticks',
+    async (c) => {
+      await c.getByRole('searchbox').fill('jack');
+      const tree = c.getByRole('tree');
+      const items = await tree.getByRole('treeitem').allInnerTexts();
+      // The tree item carries aria-checked; Space toggles it (the
+      // checkbox inside is decorative).
+      await tree.getByRole('treeitem', { name: 'Life jackets' }).click();
+      await page.keyboard.press('Space');
+      const checked = await tree
+        .getByRole('treeitem', { name: 'Life jackets' })
+        .getAttribute('aria-checked');
+      await c.getByRole('searchbox').fill('');
+      const s = await status(c);
+      return [
+        items.length === 2 &&
+          checked === 'true' &&
+          /2 selected/.test(s) &&
+          /Flares/.test(s) &&
+          /Life jackets/.test(s),
+        `${items.join('/')} | ${s.replace(/\n/g, ' ')}`,
+      ];
+    }
+  );
+
+  await run(
+    'weekly-availability-editor',
+    'copies hours and flags an end before the start',
+    async (c) => {
+      const before = await status(c);
+      await c.getByRole('button', { name: 'Copy Monday to weekdays' }).click();
+      const copied = await status(c);
+      await c
+        .getByRole('group', { name: 'Tuesday' })
+        .getByLabel('To')
+        .fill('08:00');
+      const flagged = await c
+        .getByRole('group', { name: 'Tuesday' })
+        .getByText('Ends before it starts.')
+        .count();
+      const after = await status(c);
+      return [
+        /3 days, 18 hours/.test(before) &&
+          /6 days, 44 hours/.test(copied) &&
+          flagged === 1 &&
+          /1 day needs fixing/.test(after),
+        `${before} | ${copied} | ${after}`,
+      ];
+    }
+  );
+
+  await run(
+    'milestone-date-planner',
+    'flags a milestone dated before the previous one',
+    async (c) => {
+      const ok = await status(c);
+      const day = c
+        .getByRole('group', { name: 'Launch date' })
+        .getByRole('spinbutton', { name: 'Month' });
+      await day.click();
+      await page.keyboard.type('02');
+      const flagged = await c
+        .getByText('Falls before “Antifouling”.')
+        .waitFor({ timeout: 3000 })
+        .then(
+          () => true,
+          () => false
+        );
+      const s = await status(c);
+      return [
+        /3 milestones over 33 days, ending 3 Apr 2027/.test(ok) &&
+          flagged &&
+          /1 milestone needs a new date/.test(s),
+        `${ok} | ${s}`,
+      ];
+    }
+  );
+
+  await run(
+    'responsive-copy-stress-test',
+    'finds overflow, then fixes it by breaking words',
+    async (c) => {
+      await c.getByRole('combobox', { name: 'Copy' }).click();
+      await option('Unbroken link').click();
+      const slider = c.getByRole('slider');
+      await slider.focus();
+      await page.keyboard.press('Home');
+      const over = await status(c);
+      await c.getByRole('switch', { name: 'Break long words' }).check();
+      const fixed = await status(c);
+      return [
+        /Body overflows by \d+ px/.test(over) &&
+          /No overflow at 200 px/.test(fixed),
+        `${over} | ${fixed}`,
+      ];
+    }
+  );
+
+  await run(
+    'theme-contrast-inspector',
+    'rates a custom pair against WCAG levels',
+    async (c) => {
+      await c.getByLabel('Text hex').fill('#777777');
+      await c.getByLabel('Background hex').fill('#ffffff');
+      const s = await status(c);
+      const chips = await c.locator('.MuiChip-label').allInnerTexts();
+      return [
+        /^4\.47:1, only for large text/.test(s) &&
+          chips.includes('AA normal text: fail') &&
+          chips.includes('AA large text: pass'),
+        `${s} | ${chips}`,
+      ];
+    }
+  );
+
+  await run(
+    'spacing-relationship-editor',
+    'warns when related items are as far apart as groups',
+    async (c) => {
+      const good = await status(c);
+      await c.getByLabel('Related (units)').fill('6');
+      const bad = await status(c);
+      await c.getByRole('button', { name: '8 px grid' }).click();
+      const css = await c.locator('pre').innerText();
+      return [
+        /Grouping reads clearly: 8 px within groups, 24 px between them/.test(
+          good
+        ) &&
+          /grouping is lost/.test(bad) &&
+          /--space-related: 48px/.test(css),
+        `${good} | ${bad}`,
+      ];
+    }
+  );
+
+  await run(
+    'type-scale-workbench',
+    'recomputes the scale and warns about tiny text',
+    async (c) => {
+      await c.getByRole('combobox', { name: 'Ratio' }).click();
+      await option('Perfect fourth (1.333)').click();
+      const h1 = await c.getByRole('row', { name: /^Heading 1/ }).innerText();
+      await c.getByLabel('Base size (px)').fill('12');
+      const s = await status(c);
+      return [
+        /50\.5/.test(h1) && /Small text is 9 px, under 12 px/.test(s),
+        `${h1.replace(/\s+/g, ' ')} | ${s}`,
+      ];
+    }
+  );
+
+  await run(
+    'interaction-state-matrix',
+    'explains the chosen state',
+    async (c) => {
+      await c.getByRole('button', { name: 'outlined, disabled' }).click();
+      const s = await status(c);
+      return [
+        /outlined, disabled:/i.test(s) &&
+          /Skipped by Tab/.test(s) &&
+          (await c
+            .getByRole('button', { name: 'outlined, disabled' })
+            .getAttribute('aria-pressed')) === 'true',
+        s,
+      ];
+    }
+  );
+
+  await run(
+    'animation-curve-comparator',
+    'describes the overshoot and plays both curves',
+    async (c) => {
+      await c.getByRole('combobox', { name: 'Curve B' }).click();
+      await option('Back out').click();
+      const s = await status(c);
+      await c.getByRole('button', { name: 'Play both' }).click();
+      const played = await said(
+        c,
+        /Played both at 600 ms|Reduced motion is on/
+      );
+      return [
+        /Back out:.*overshoots by \d+%/.test(s) && played,
+        s.replace(/\n/g, ' '),
+      ];
+    }
+  );
+
+  await run(
+    'motion-preference-preview',
+    'shows the reduced alternative and can drop animation',
+    async (c) => {
+      await c.getByRole('button', { name: 'Play both' }).click();
+      await c
+        .getByRole('switch', { name: 'Reduced means no animation' })
+        .check();
+      const s = await status(c);
+      return [
+        /Full motion slides up 24 px/.test(s) &&
+          /Reduced motion appears instantly/.test(s) &&
+          /Your system: no preference\. Played both\./.test(s),
+        s.replace(/\n/g, ' '),
+      ];
+    }
+  );
+
+  await run(
+    'component-dependency-viewer',
+    'shows how far a change reaches',
+    async (c) => {
+      await c
+        .getByRole('button', { name: /^Icon\b/ })
+        .first()
+        .click();
+      const s = await status(c);
+      return [
+        /Icon uses 0 components \(0 directly\)\. Changing it reaches 9 others\./.test(
+          s
+        ),
+        s,
+      ];
+    }
+  );
+
+  await run(
+    'design-token-change-review',
+    'counts decisions and flags a contrast regression',
+    async (c) => {
+      await c
+        .getByRole('group', { name: 'Decision for color.text.muted' })
+        .getByRole('button', { name: 'Accept' })
+        .click();
+      await c
+        .getByRole('group', { name: 'Decision for radius.control' })
+        .getByRole('button', { name: 'Reject' })
+        .click();
+      const s = await status(c);
+      return [
+        /1 accepted, 1 rejected, 2 to review\. 1 accepted change breaks text contrast\./.test(
+          s
+        ),
+        s,
+      ];
+    }
+  );
+
+  await run(
+    'responsive-slot-composer',
+    'hiding a slot gives its room to main',
+    async (c) => {
+      await c.getByRole('button', { name: 'Desktop' }).click();
+      await c.getByRole('checkbox', { name: 'aside' }).uncheck();
+      const s = await status(c);
+      const css = await c.getByLabel('Generated CSS').innerText();
+      return [
+        /Desktop: 3 columns, areas .*“nav main main”/.test(s) &&
+          /"nav main main"/.test(css),
+        s,
+      ];
+    }
+  );
+
+  await run(
+    'action-receipt-drawer',
+    'records an action and undoes it from its receipt',
+    async (c) => {
+      await c.getByRole('button', { name: 'Move Halyard' }).click();
+      await c.getByRole('button', { name: 'Receipts, 1 new' }).click();
+      const drawer = page.getByRole('dialog', { name: 'Receipts' });
+      await drawer
+        .getByRole('button', { name: 'Undo: Moved Halyard to berth D02' })
+        .click();
+      const undone = await drawer.getByText('Undone').count();
+      await drawer.getByRole('button', { name: 'Close receipts' }).click();
+      await drawer.waitFor({ state: 'detached' });
+      const s = await status(c);
+      return [undone === 1 && /Halyard is at berth C14/.test(s), s];
+    }
+  );
+
+  await run(
+    'focus-path-preview',
+    'flags a reordered button, then confirms the fix',
+    async (c) => {
+      const bad = await status(c);
+      await c
+        .getByRole('switch', { name: 'Buttons use row-reverse' })
+        .uncheck();
+      const good = await said(
+        c,
+        /4 Tab stops\. The order follows the layout\./
+      );
+      return [
+        /4 Tab stops\. Save jumps back on screen/.test(bad) && good,
+        bad.replace(/\n/g, ' '),
+      ];
+    }
+  );
+
+  await run(
+    'state-snapshot-comparison',
+    'lists changes since the snapshot and restores it',
+    async (c) => {
+      await c.getByRole('button', { name: 'Take a snapshot' }).click();
+      await c.getByLabel('Guests').fill('4');
+      const changed = await status(c);
+      await c.getByRole('button', { name: 'Restore snapshot' }).click();
+      const restored = await status(c);
+      return [
+        /1 change since the snapshot: Guests 2 → 4\./.test(changed) &&
+          /No changes since the snapshot/.test(restored) &&
+          (await c.getByLabel('Guests').inputValue()) === '2',
+        `${changed} | ${restored}`,
+      ];
+    }
+  );
+
+  await run(
+    'command-sequence-builder',
+    'blocks a bad order, then runs the fixed sequence',
+    async (c) => {
+      const bad = await status(c);
+      await c.getByRole('button', { name: 'Move Confirm booking up' }).click();
+      await c.getByRole('button', { name: 'Run sequence' }).click();
+      const done = await said(c, /All 3 steps ran/, 5000);
+      return [
+        /“Send invoice” needs “Confirm booking” first\./.test(bad) && done,
+        bad,
+      ];
+    }
+  );
+
+  await run(
+    'adaptive-detail-card',
+    'changes layout with its container',
+    async (c) => {
+      const narrow = await status(c);
+      const more = await c.getByRole('button', { name: 'Show 4 more' }).count();
+      await c.getByRole('button', { name: '600 px' }).click();
+      const wide = await said(c, /600 px: the card chose its wide layout/);
+      return [
+        /300 px: the card chose its narrow layout/.test(narrow) &&
+          more === 1 &&
+          wide &&
+          (await c.locator('dt').count()) === 6,
+        narrow,
+      ];
+    }
+  );
+
+  await run(
+    'draft-branch-chooser',
+    'compares a draft and adopts it',
+    async (c) => {
+      await c.getByRole('button', { name: /^Late arrivals/ }).click();
+      const late = await status(c);
+      await c.getByRole('button', { name: /^Shorter intro/ }).click();
+      await c.getByRole('button', { name: 'Use this draft' }).click();
+      const s = await status(c);
+      return [
+        /changes 1 paragraph\. It started from version 2/.test(late) &&
+          /Main, version 4\./.test(s),
+        `${late} | ${s}`,
+      ];
+    }
+  );
+
+  await run(
+    'notification-rule-sandbox',
+    'reevaluates sample events as rules change',
+    async (c) => {
+      const before = await status(c);
+      await c.getByLabel('Wind over (kn)').fill('25');
+      const after = await status(c);
+      return [
+        /3 of 6/.test(before) && /2 of 6/.test(after),
+        `${before} | ${after}`,
+      ];
+    }
+  );
+
+  await run(
+    'change-impact-preview',
+    'previews the impact and applies after confirmation',
+    async (c) => {
+      await c.getByLabel('New nightly rate (EUR)').fill('46');
+      const impact = await c
+        .getByRole('region', { name: 'Impact' })
+        .innerText();
+      const blocked = await c
+        .getByRole('button', { name: 'Apply new rate' })
+        .isDisabled();
+      await c
+        .getByRole('checkbox', { name: 'I’ve checked what changes' })
+        .check();
+      await c.getByRole('button', { name: 'Apply new rate' }).click();
+      const s = await status(c);
+      return [
+        /Changes 5 bookings, \+78 EUR in total/.test(impact) &&
+          /3 paid bookings keep their price/.test(impact) &&
+          blocked &&
+          /46 EUR a night, 5 bookings updated/.test(s),
+        s,
+      ];
+    }
+  );
+
+  await run(
+    'accessible-density-presets',
+    'measures targets for each preset',
+    async (c) => {
+      await c.getByRole('button', { name: 'Compact' }).click();
+      const compact = await status(c);
+      await c.getByRole('switch', { name: 'Large targets' }).check();
+      const large = await status(c);
+      return [
+        /smallest target 24 × 24 px, which meets the 24 px minimum/.test(
+          compact
+        ) &&
+          /smallest target 44 × 44 px, which meets the 44 px enhanced/.test(
+            large
+          ),
+        `${compact} | ${large}`,
+      ];
+    }
+  );
+
+  await run(
+    'task-handoff-summary',
+    'needs a person and next step, then hands over',
+    async (c) => {
+      const blocked = await c
+        .getByRole('button', { name: 'Hand over' })
+        .isDisabled();
+      await c.getByRole('combobox', { name: 'Hand to' }).click();
+      await option('Ines').click();
+      await c.getByLabel('Next step').fill('Book the crane for Friday');
+      const note = await c.getByLabel('Handoff note').innerText();
+      await c.getByRole('button', { name: 'Hand over' }).click();
+      const s = await status(c);
+      return [
+        blocked &&
+          /To: Ines/.test(note) &&
+          /Still to do: Empty the water tanks/.test(note) &&
+          /Handed to Ines \(simulated\)\. Next step: Book the crane for Friday/.test(
+            s
+          ),
+        s,
+      ];
+    }
+  );
+}

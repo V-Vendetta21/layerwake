@@ -13,7 +13,12 @@ import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 import { build } from 'esbuild';
 import { loadPlaywright, root, serveOut } from './layerwake-browser.mjs';
-import { uiBatchOne, uiBatchThree, uiBatchTwo } from './react-ui-behaviors.mjs';
+import {
+  uiBatchFour,
+  uiBatchOne,
+  uiBatchThree,
+  uiBatchTwo,
+} from './react-ui-behaviors.mjs';
 
 const { chromium } = loadPlaywright();
 const results = [];
@@ -109,6 +114,7 @@ try {
   await uiBatchOne(page, check);
   await uiBatchTwo(page, check);
   await uiBatchThree(page, check);
+  await uiBatchFour(page, check);
 
   /* --------------------------- overlays, portals and a theme switch */
   {
