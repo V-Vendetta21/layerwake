@@ -1103,3 +1103,563 @@ export async function uiBatchTwo(page, check) {
     }
   );
 }
+
+/* ------------------------------------------------- batch 3: IDs 51–75 */
+export async function uiBatchThree(page, check) {
+  const { run, status, wait, option } = uiHelpers(page, check);
+  const said = (c, re, timeout = 4000) =>
+    c
+      .getByRole('status')
+      .filter({ hasText: re })
+      .last()
+      .waitFor({ timeout })
+      .then(
+        () => true,
+        () => false
+      );
+
+  await run(
+    'async-confirmation-dialog',
+    'ignores a double click, fails visibly, then succeeds',
+    async (c) => {
+      await c.getByRole('button', { name: 'Archive 2025 logbook' }).click();
+      const dialog = page.getByRole('dialog', {
+        name: 'Archive the 2025 logbook?',
+      });
+      await dialog.getByRole('button', { name: 'Archive' }).dblclick();
+      await dialog.getByText(/didn’t respond/).waitFor({ timeout: 4000 });
+      await dialog.getByRole('button', { name: 'Cancel' }).click();
+      await dialog.waitFor({ state: 'detached' });
+      const once = /Requests sent: 1\./.test(await status(c));
+      await c.getByRole('switch', { name: 'Simulate a failure' }).uncheck();
+      await c.getByRole('button', { name: 'Archive 2025 logbook' }).click();
+      await dialog.getByRole('button', { name: 'Archive' }).click();
+      await dialog.waitFor({ state: 'detached', timeout: 4000 });
+      const s = await status(c);
+      return [once && /is archived\. Requests sent: 2\./.test(s), s];
+    }
+  );
+
+  await run(
+    'unsaved-changes-dialog',
+    'keep editing keeps the draft; save and leave saves it',
+    async (c) => {
+      await c.getByLabel('Passage notes').fill('Reef before the headland.');
+      await c.getByRole('tab', { name: 'Crew' }).click();
+      const dialog = page.getByRole('dialog', {
+        name: 'Save changes before leaving?',
+      });
+      await dialog.getByRole('button', { name: 'Keep editing' }).click();
+      await dialog.waitFor({ state: 'detached' });
+      const kept = await c.getByLabel('Passage notes').inputValue();
+      await c.getByRole('tab', { name: 'Crew' }).click();
+      await dialog.getByRole('button', { name: 'Save and leave' }).click();
+      await dialog.waitFor({ state: 'detached' });
+      const s = await status(c);
+      return [
+        kept === 'Reef before the headland.' &&
+          /“Reef before the headland\.”/.test(s) &&
+          (await c.getByText('Ada, Ines and Tomas.').count()) === 1,
+        s,
+      ];
+    }
+  );
+
+  await run(
+    'reversible-bulk-action',
+    'undo restores exactly the rows the action changed',
+    async (c) => {
+      await c.getByRole('checkbox', { name: 'Cormorant' }).check();
+      await c.getByRole('checkbox', { name: 'Halyard' }).check();
+      await c.getByRole('button', { name: /^Approve/ }).click();
+      await c.getByText('Approve: 2 requests').waitFor();
+      const applied = (
+        await c.locator('tbody tr td:last-child').allInnerTexts()
+      ).join(',');
+      await c.getByRole('button', { name: 'Undo' }).click();
+      const statuses = (
+        await c.locator('tbody tr td:last-child').allInnerTexts()
+      ).join(',');
+      return [
+        applied === 'Approved,Approved,Approved,Waiting' &&
+          statuses === 'Waiting,Approved,Waiting,Waiting',
+        `${applied} → ${statuses}`,
+      ];
+    }
+  );
+
+  await run(
+    'retryable-content-boundary',
+    'fails, retries in the same panel, and shows the content',
+    async (c) => {
+      const panel = c.getByRole('region', { name: 'Inshore forecast' });
+      const before = (await panel.boundingBox()).height;
+      await panel
+        .getByRole('button', { name: 'Retry' })
+        .click({ timeout: 4000 });
+      await panel.getByText('Wind W 15–20 kn').waitFor({ timeout: 4000 });
+      const after = (await panel.boundingBox()).height;
+      return [Math.abs(after - before) < 40, `${before} → ${after}`];
+    }
+  );
+
+  await run(
+    'empty-results-recovery',
+    'tells no matches from an empty list and offers the right fix',
+    async (c) => {
+      const first = await status(c);
+      await c.getByRole('button', { name: 'Clear search' }).click();
+      const listed = await c.getByRole('listitem').count();
+      await c.getByRole('button', { name: 'Empty the list (to test)' }).click();
+      const empty = await status(c);
+      await c.getByRole('button', { name: 'Add a kit item' }).click();
+      return [
+        /3 kit items exist, but none match “chain”/.test(first) &&
+          listed === 3 &&
+          /No kit items yet/.test(empty) &&
+          (await c.getByRole('listitem').count()) === 1,
+        `${first} | ${empty}`,
+      ];
+    }
+  );
+
+  await run(
+    'scheduled-notice-banner',
+    'snoozes until a time, comes back, and dismisses for good',
+    async (c) => {
+      await c.getByRole('button', { name: 'Remind me in an hour' }).click();
+      const snoozed = await status(c);
+      await c.getByRole('button', { name: 'Advance clock 1 hour' }).click();
+      await c
+        .getByRole('region', { name: 'Harbor maintenance on Sunday' })
+        .waitFor();
+      await c.getByRole('button', { name: 'Dismiss' }).click();
+      await c.getByRole('button', { name: 'Advance clock 1 hour' }).click();
+      const s = await status(c);
+      return [
+        /Snoozed until 10:00/.test(snoozed) &&
+          /Dismissed for good/.test(s) &&
+          (await c
+            .getByRole('region', { name: 'Harbor maintenance on Sunday' })
+            .count()) === 0,
+        `${snoozed} | ${s}`,
+      ];
+    }
+  );
+
+  await run(
+    'status-history-popover',
+    'shows the history and records the next transition',
+    async (c) => {
+      await c
+        .getByRole('button', { name: 'Booking: Approved. Show history' })
+        .click();
+      const dialog = page.getByRole('dialog', { name: 'Booking history' });
+      const items = await dialog.getByRole('listitem').count();
+      await dialog.getByRole('button', { name: 'Paid' }).click();
+      const latest = await dialog.getByRole('listitem').first().innerText();
+      await page.keyboard.press('Escape');
+      await dialog.waitFor({ state: 'detached' });
+      return [
+        items === 2 &&
+          /Approved → Paid/.test(latest) &&
+          /3 status changes/.test(await status(c)) &&
+          (await c.getByRole('button', { name: /Booking: Paid/ }).count()) ===
+            1,
+        latest,
+      ];
+    }
+  );
+
+  await run(
+    'session-expiry-warning',
+    'warns with a countdown and extends the session',
+    async (c) => {
+      await c
+        .getByRole('button', { name: 'Start the simulated session' })
+        .click();
+      const dialog = page.getByRole('dialog', {
+        name: 'Your session is about to end',
+      });
+      await dialog.waitFor({ timeout: 8000 });
+      await wait(200);
+      const focused = await page.evaluate(
+        () => document.activeElement?.textContent
+      );
+      await dialog.getByRole('button', { name: 'Stay signed in' }).click();
+      await dialog.waitFor({ state: 'detached' });
+      const s = await status(c);
+      return [
+        focused === 'Stay signed in' &&
+          /Signed in \(simulated\), (10|9) min left/.test(s) &&
+          (await c.getByLabel('Draft log entry').inputValue()) ===
+            'Anchor at Gull Point',
+        `${focused} ${s}`,
+      ];
+    }
+  );
+
+  await run(
+    'guided-feature-tour',
+    'steps through targets, moves focus, and finishes',
+    async (c) => {
+      await c.getByRole('button', { name: 'Start the tour' }).click();
+      const step1 = page.getByRole('dialog', { name: 'Search everything' });
+      await step1.waitFor();
+      await wait(100);
+      const focused = await step1.evaluate(
+        (el) => el === document.activeElement
+      );
+      const marked = await c.locator('[data-tour-target]').count();
+      await step1.getByRole('button', { name: 'Next' }).click();
+      await page
+        .getByRole('dialog', { name: 'Add an entry' })
+        .getByRole('button', { name: 'Back' })
+        .click();
+      await page
+        .getByRole('dialog', { name: 'Search everything' })
+        .getByRole('button', { name: 'Next' })
+        .click();
+      await page
+        .getByRole('dialog', { name: 'Add an entry' })
+        .getByRole('button', { name: 'Next' })
+        .click();
+      await page
+        .getByRole('dialog', { name: 'Share with the crew' })
+        .getByRole('button', { name: 'Done' })
+        .click();
+      return [
+        focused && marked === 1 && /Tour finished/.test(await status(c)),
+        `${focused} ${marked}`,
+      ];
+    }
+  );
+
+  await run(
+    'keyboard-help-tooltip',
+    'shows a tooltip on keyboard focus and a panel on press',
+    async (c) => {
+      await c.getByLabel('Safe depth (m)').focus();
+      await page.keyboard.press('Tab');
+      const help = c.getByRole('button', { name: 'Help: safe depth' });
+      const onHelp = await help.evaluate((el) => el === document.activeElement);
+      const tip = await page
+        .getByRole('tooltip')
+        .filter({ hasText: 'Minimum water under the keel.' })
+        .waitFor({ timeout: 3000 })
+        .then(
+          () => true,
+          () => false
+        );
+      await page.keyboard.press('Enter');
+      const note = await c
+        .getByRole('note', { name: 'About safe depth' })
+        .isVisible();
+      return [
+        onHelp &&
+          tip &&
+          note &&
+          (await help.getAttribute('aria-expanded')) === 'true',
+        `${onHelp} ${tip} ${note}`,
+      ];
+    }
+  );
+
+  await run(
+    'searchable-records-grid',
+    'searches, sorts and keeps a selection',
+    async (c) => {
+      await c.getByRole('searchbox').fill('sloop');
+      await wait(500);
+      const rows = await c.locator('.MuiDataGrid-row').count();
+      await c.getByRole('columnheader', { name: 'Length (m)' }).click();
+      await c.getByRole('checkbox', { name: 'Select row' }).first().check();
+      await c.getByRole('checkbox', { name: 'Select row' }).nth(1).check();
+      await c.getByRole('searchbox').fill('');
+      await wait(400);
+      const s = await status(c);
+      return [rows === 3 && /^2 selected: /.test(s), `${rows} rows; ${s}`];
+    }
+  );
+
+  await run(
+    'editable-inventory-grid',
+    'rejects an invalid edit, then saves a valid one',
+    async (c) => {
+      await c.getByRole('button', { name: 'Edit Flares' }).click();
+      const qty = c.locator('.MuiDataGrid-row--editing input[type=number]');
+      await qty.fill('-1');
+      await c.getByRole('button', { name: 'Save Flares' }).click();
+      await c
+        .getByText(/Not saved\. Quantity must be a whole number/)
+        .waitFor({ timeout: 3000 });
+      const stillEditing = await qty.count();
+      await qty.fill('7');
+      await c.getByRole('button', { name: 'Save Flares' }).click();
+      await c.getByText('Saved Flares: 7.').waitFor({ timeout: 3000 });
+      const stored = await c.getByText(/^Stored:/).innerText();
+      return [stillEditing === 1 && /Flares ×7/.test(stored), stored];
+    }
+  );
+
+  await run(
+    'detail-expansion-table',
+    'opens a row’s detail labelled by that row',
+    async (c) => {
+      await c
+        .getByRole('button', {
+          name: 'Show details for Gull Point to Northbay',
+        })
+        .click();
+      const region = c.getByRole('region', {
+        name: 'Details for Gull Point to Northbay',
+      });
+      return [
+        (await region.isVisible()) &&
+          /visitor mooring/.test(await region.innerText()),
+        'opened',
+      ];
+    }
+  );
+
+  await run(
+    'density-columns-toolbar',
+    'changes density and columns, then resets',
+    async (c) => {
+      await c.getByRole('button', { name: 'Compact' }).click();
+      await c.getByRole('checkbox', { name: 'Skipper' }).uncheck();
+      const table = c.getByRole('table', { name: 'Berth list' });
+      const compact = (await table.getAttribute('data-density')) === 'compact';
+      const hidden =
+        (await table.getByRole('columnheader', { name: 'Skipper' }).count()) ===
+        0;
+      await c.getByRole('button', { name: 'Reset' }).click();
+      return [
+        compact &&
+          hidden &&
+          (await table
+            .getByRole('columnheader', { name: 'Skipper' })
+            .count()) === 1 &&
+          (await table.getAttribute('data-density')) === 'standard',
+        'reset',
+      ];
+    }
+  );
+
+  await run(
+    'kpi-sparkline-card',
+    'changes period and reveals the exact values',
+    async (c) => {
+      const week = await status(c);
+      await c.getByRole('button', { name: 'month' }).click();
+      const month = await status(c);
+      await c.getByRole('button', { name: 'Show daily values' }).click();
+      const count = await c
+        .getByRole('list', { name: 'Daily distance sailed' })
+        .getByRole('listitem')
+        .count();
+      return [
+        week !== month && /than the previous month/.test(month) && count === 30,
+        `${week} | ${month}`,
+      ];
+    }
+  );
+
+  await run(
+    'selectable-donut-breakdown',
+    'list and chart select the same category',
+    async (c) => {
+      await c.getByRole('button', { name: /^Gear/ }).click();
+      const fromList = await status(c);
+      // The chart is aria-hidden (the list is the accessible way in), so
+      // click its first arc by class to check the pointer path too.
+      await c.locator('.MuiPieChart-arc').first().dispatchEvent('click');
+      const fromChart = await status(c);
+      return [
+        /Gear: 880 EUR of 3490 \(25%\)/.test(fromList) &&
+          /^Berthing: 1450 EUR/.test(fromChart) &&
+          (await c
+            .getByRole('button', { name: /^Berthing/ })
+            .getAttribute('aria-pressed')) === 'true',
+        `${fromList} | ${fromChart}`,
+      ];
+    }
+  );
+
+  await run(
+    'distribution-explorer',
+    'recomputes bins and the count table',
+    async (c) => {
+      const before = await c.locator('tbody tr').count();
+      await c.getByRole('combobox', { name: 'Bin width (kn)' }).click();
+      await option('5').click();
+      const after = await c.locator('tbody tr').count();
+      const counts = (
+        await c.locator('tbody td:last-child').allInnerTexts()
+      ).map(Number);
+      return [
+        before === 8 && after === 4 && counts.reduce((a, b) => a + b, 0) === 16,
+        `${before} → ${after} ${counts}`,
+      ];
+    }
+  );
+
+  await run(
+    'metric-relationship-plot',
+    'replots and describes a new relationship',
+    async (c) => {
+      await c.getByRole('combobox', { name: 'Up (y)' }).click();
+      await option('Fuel used').click();
+      const s = await status(c);
+      return [
+        /Strong negative relationship \(r = -0\.9\d\)/.test(s) &&
+          (await c
+            .getByRole('columnheader', { name: 'Fuel used (l)' })
+            .count()) === 1,
+        s,
+      ];
+    }
+  );
+
+  await run(
+    'goal-forecast-panel',
+    'handles a zero target and forecasts a real one',
+    async (c) => {
+      await c.getByLabel('Target (nm)').fill('0');
+      const zero = await status(c);
+      await c.getByLabel('Target (nm)').fill('500');
+      const real = await status(c);
+      return [
+        /Set a target above zero/.test(zero) &&
+          /340 of 500 nm \(68%\)\. At 60 a week, the target is about 3 weeks away\./.test(
+            real
+          ),
+        `${zero} | ${real}`,
+      ];
+    }
+  );
+
+  await run(
+    'time-series-comparison',
+    'legend, period and summary stay in step',
+    async (c) => {
+      await c.getByRole('checkbox', { name: /Halyard/ }).uncheck();
+      await c.getByRole('button', { name: '12 months' }).click();
+      const rows = await c.locator('tbody tr').allInnerTexts();
+      const header = await c
+        .getByRole('columnheader', { name: /Latest/ })
+        .innerText();
+      return [
+        rows.length === 2 &&
+          !rows.join().includes('Halyard') &&
+          /Dec/.test(header) &&
+          /Cormorant\s+0 nm\s+126\.7 nm\s+1520 nm/.test(rows[0]),
+        rows.join(' | '),
+      ];
+    }
+  );
+
+  await run(
+    'availability-date-picker',
+    'disables unavailable days and shows the chosen one in words',
+    async (c) => {
+      await c.getByRole('button', { name: /Choose date/ }).click();
+      const grid = page.getByRole('grid');
+      await grid.waitFor();
+      const booked = await grid
+        .getByRole('gridcell', { name: '15', exact: true })
+        .isDisabled();
+      const sunday = await grid
+        .getByRole('gridcell', { name: '10', exact: true })
+        .isDisabled();
+      await grid.getByRole('gridcell', { name: '12', exact: true }).click();
+      const s = await status(c);
+      return [booked && sunday && /Chosen: Tuesday 12 January 2027/.test(s), s];
+    }
+  );
+
+  await run(
+    'appointment-time-picker',
+    'explains out-of-hours times and accepts a free slot',
+    async (c) => {
+      const hours = c.getByRole('spinbutton', { name: 'Hours' });
+      await hours.click();
+      await page.keyboard.type('18');
+      const late = await c
+        .getByText(/Choose a time between 09:00 and 17:00/)
+        .waitFor({ timeout: 3000 })
+        .then(
+          () => true,
+          () => false
+        );
+      await hours.click();
+      await page.keyboard.type('15');
+      await page.keyboard.type('30');
+      const ok = await said(c, /Booked for 15:30/);
+      return [late && ok, await status(c)];
+    }
+  );
+
+  await run(
+    'publication-date-time',
+    'shows the time in its zone and in UTC',
+    async (c) => {
+      await c.getByRole('spinbutton', { name: 'Hours' }).click();
+      await page.keyboard.type('11');
+      const ok = await said(
+        c,
+        /Publishes Tue 12 Jan 2027, 11:00 CET \(10:00 UTC\)/
+      );
+      return [ok, await status(c)];
+    }
+  );
+
+  await run(
+    'start-end-date-fields',
+    'flags an end before the start and shows the length',
+    async (c) => {
+      const nights = await status(c);
+      const day = c
+        .getByRole('group', { name: 'Charter starts' })
+        .getByRole('spinbutton', { name: 'Day' });
+      await day.click();
+      await page.keyboard.type('25');
+      const flagged = await c
+        .getByText('The end date is before the start date.')
+        .waitFor({ timeout: 3000 })
+        .then(
+          () => true,
+          () => false
+        );
+      await day.click();
+      await page.keyboard.type('15');
+      const fixed = await said(c, /4 nights: 15 Jun/);
+      return [
+        /7 nights: 12 Jun to 19 Jun 2027/.test(nights) && flagged && fixed,
+        `${nights} | ${await status(c)}`,
+      ];
+    }
+  );
+
+  await run(
+    'recurrence-rule-editor',
+    'previews the next dates as the rule changes',
+    async (c) => {
+      await c.getByRole('checkbox', { name: 'Sat' }).check();
+      const dates = await c
+        .getByRole('status')
+        .getByRole('listitem')
+        .allInnerTexts();
+      await c.getByRole('combobox', { name: 'Ends' }).click();
+      await option('On a date').click();
+      await c.getByLabel('Last date').fill('2027-01-08');
+      const until = await c.getByRole('status').getByRole('listitem').count();
+      return [
+        /^Sat,? 9 Jan 2027$/.test(dates[2]) &&
+          dates.length === 5 &&
+          until === 2,
+        `${dates.join(', ')} | until=${until}`,
+      ];
+    }
+  );
+}
