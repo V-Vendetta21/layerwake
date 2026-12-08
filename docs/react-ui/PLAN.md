@@ -40,31 +40,31 @@ Planning IDs come from the brief. Each maps to one registry slug in `components/
 | 23 | Repeatable Field Group | `repeatable-field-group` | ui-forms | Stack, TextField, IconButton | Built with MUI | 1 | done |
 | 24 | Inline Rename Row | `inline-rename-row` | ui-forms | TextField, Tooltip, IconButton | Built with MUI | 1 | done |
 | 25 | Draft and Apply Settings Panel | `draft-apply-settings-panel` | ui-forms | Switch, Select, Paper | Built with MUI | 1 | done |
-| 26 | Error Summary Form | `error-summary-form` | ui-forms | Alert, TextField, Link | Built with MUI | 2 | planned |
-| 27 | Local Autosave Editor | `local-autosave-editor` | ui-forms | TextField, Chip | Built with MUI | 2 | planned |
-| 28 | Permission Role Editor | `permission-role-editor` | ui-forms | Table, Checkbox, Select | Built with MUI | 2 | planned |
-| 29 | Contact Preferences Form | `contact-preferences-form` | ui-forms | Checkbox, Switch, Alert | Built with MUI | 2 | planned |
-| 30 | Staged Import Wizard | `staged-import-wizard` | ui-forms | Stepper, Table, Select | Built with MUI | 2 | planned |
-| 31 | Selectable Resource Grid | `selectable-resource-grid` | ui-collections | Card, Checkbox, Toolbar | Built with MUI | 2 | planned |
-| 32 | Media Library Browser | `media-library-browser` | ui-collections | ImageList, Dialog, Tabs | Built with MUI | 2 | planned |
-| 33 | File Details Panel | `file-details-panel` | ui-collections | Drawer, List, Chip | Built with MUI | 2 | planned |
-| 34 | Avatar Group Inspector | `avatar-group-inspector` | ui-collections | AvatarGroup, Popover, List | Built with MUI | 2 | planned |
-| 35 | Activity Feed | `activity-feed` | ui-collections | List, Avatar, Divider | Built with MUI | 2 | planned |
-| 36 | Notification Center | `notification-center` | ui-collections | Badge, Popover, List | Built with MUI | 2 | planned |
-| 37 | Expandable Description List | `expandable-description-list` | ui-collections | List, Collapse, Typography | Built with MUI | 2 | planned |
-| 38 | Product Comparison Matrix | `product-comparison-matrix` | ui-collections | Table, Checkbox, Chip | Built with MUI | 2 | planned |
-| 39 | Selectable Pricing Table | `selectable-pricing-table` | ui-collections | Card, Switch, List | Built with MUI | 2 | planned |
-| 40 | Search Result List | `search-result-list` | ui-collections | List, Chip, Pagination | Built with MUI | 2 | planned |
-| 41 | Responsive Navigation Shell | `responsive-navigation-shell` | ui-navigation | AppBar, Drawer, List | Built with MUI | 2 | planned |
-| 42 | Workspace Switcher | `workspace-switcher` | ui-navigation | Menu, Avatar, TextField | Built with MUI | 2 | planned |
-| 43 | Tabbed Document Workspace | `tabbed-document-workspace` | ui-navigation | Tabs, IconButton, Menu | Built with MUI | 2 | planned |
-| 44 | Searchable Section Navigator | `searchable-section-navigator` | ui-navigation | List, Collapse, TextField | Built with MUI | 2 | planned |
-| 45 | Mobile Action Navigation | `mobile-action-navigation` | ui-navigation | BottomNavigation, Badge | Built with MUI | 2 | planned |
-| 46 | Field Conflict Resolver (replaces Contextual Action Menu) | `field-conflict-resolver` | ui-patterns | original: Table, Radio, Button | Layerwake original | 2 | planned |
-| 47 | Resource Breadcrumb Navigator | `resource-breadcrumb-navigator` | ui-navigation | Breadcrumbs, Menu | Built with MUI | 2 | planned |
-| 48 | Accessible Shortcut Help | `accessible-shortcut-help` | ui-navigation | Dialog, Table, Chip | Built with MUI | 2 | planned |
-| 49 | Navigation Rail with Details | `navigation-rail-details` | ui-navigation | List, Tooltip, Divider | Built with MUI | 2 | planned |
-| 50 | Contextual Speed Dial | `contextual-speed-dial` | ui-navigation | SpeedDial, Tooltip | Built with MUI | 2 | planned |
+| 26 | Error Summary Form | `error-summary-form` | ui-forms | Alert, TextField, Link | Built with MUI | 2 | done |
+| 27 | Local Autosave Editor | `local-autosave-editor` | ui-forms | TextField, Chip | Built with MUI | 2 | done |
+| 28 | Permission Role Editor | `permission-role-editor` | ui-forms | Table, Checkbox, Select | Built with MUI | 2 | done |
+| 29 | Contact Preferences Form | `contact-preferences-form` | ui-forms | Checkbox, Switch, Alert | Built with MUI | 2 | done |
+| 30 | Staged Import Wizard | `staged-import-wizard` | ui-forms | Stepper, Table, Select | Built with MUI | 2 | done |
+| 31 | Selectable Resource Grid | `selectable-resource-grid` | ui-collections | Card, Checkbox, Toolbar | Built with MUI | 2 | done |
+| 32 | Media Library Browser | `media-library-browser` | ui-collections | ImageList, Dialog, Tabs | Built with MUI | 2 | done |
+| 33 | File Details Panel | `file-details-panel` | ui-collections | Drawer, List, Chip | Built with MUI | 2 | done |
+| 34 | Avatar Group Inspector | `avatar-group-inspector` | ui-collections | AvatarGroup, Popover, List | Built with MUI | 2 | done |
+| 35 | Activity Feed | `activity-feed` | ui-collections | List, Avatar, Divider | Built with MUI | 2 | done |
+| 36 | Notification Center | `notification-center` | ui-collections | Badge, Popover, List | Built with MUI | 2 | done |
+| 37 | Expandable Description List | `expandable-description-list` | ui-collections | List, Collapse, Typography | Built with MUI | 2 | done |
+| 38 | Product Comparison Matrix | `product-comparison-matrix` | ui-collections | Table, Checkbox, Chip | Built with MUI | 2 | done |
+| 39 | Selectable Pricing Table | `selectable-pricing-table` | ui-collections | Card, Switch, List | Built with MUI | 2 | done |
+| 40 | Search Result List | `search-result-list` | ui-collections | List, Chip, Pagination | Built with MUI | 2 | done |
+| 41 | Responsive Navigation Shell | `responsive-navigation-shell` | ui-navigation | AppBar, Drawer, List | Built with MUI | 2 | done |
+| 42 | Workspace Switcher | `workspace-switcher` | ui-navigation | Menu, Avatar, TextField | Built with MUI | 2 | done |
+| 43 | Tabbed Document Workspace | `tabbed-document-workspace` | ui-navigation | Tabs, IconButton, Menu | Built with MUI | 2 | done |
+| 44 | Searchable Section Navigator | `searchable-section-navigator` | ui-navigation | List, Collapse, TextField | Built with MUI | 2 | done |
+| 45 | Mobile Action Navigation | `mobile-action-navigation` | ui-navigation | BottomNavigation, Badge | Built with MUI | 2 | done |
+| 46 | Field Conflict Resolver (replaces Contextual Action Menu) | `field-conflict-resolver` | ui-patterns | original: Table, Radio, Button | Layerwake original | 2 | done |
+| 47 | Resource Breadcrumb Navigator | `resource-breadcrumb-navigator` | ui-navigation | Breadcrumbs, Menu | Built with MUI | 2 | done |
+| 48 | Accessible Shortcut Help | `accessible-shortcut-help` | ui-navigation | Dialog, Table, Chip | Built with MUI | 2 | done |
+| 49 | Navigation Rail with Details | `navigation-rail-details` | ui-navigation | List, Tooltip, Divider | Built with MUI | 2 | done |
+| 50 | Contextual Speed Dial | `contextual-speed-dial` | ui-navigation | SpeedDial, Tooltip | Built with MUI | 2 | done |
 | 51 | Async Confirmation Dialog | `async-confirmation-dialog` | ui-feedback | Dialog, Button, Alert | Built with MUI | 3 | planned |
 | 52 | Unsaved Changes Dialog | `unsaved-changes-dialog` | ui-feedback | Dialog, Alert | Built with MUI | 3 | planned |
 | 53 | Reversible Bulk Action | `reversible-bulk-action` | ui-feedback | Snackbar, Alert, Table | Built with MUI | 3 | planned |

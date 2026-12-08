@@ -50,7 +50,7 @@ function Side({
   return (
     <Paper
       variant='outlined'
-      sx={{ flex: 1, minWidth: 0 }}
+      sx={{ flex: '1 1 220px', minWidth: 0 }}
       role='group'
       aria-label={title}
     >

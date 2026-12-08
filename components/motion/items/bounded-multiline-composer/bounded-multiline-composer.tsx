@@ -78,14 +78,15 @@ export function BoundedMultilineComposer({
         }}
       />
       <Typography
-        className='visually-hidden'
         role='status'
+        // Screen-reader only. Note: in sx, width: 1 would mean 100%.
         sx={{
           position: 'absolute',
-          width: 1,
-          height: 1,
+          width: '1px',
+          height: '1px',
           overflow: 'hidden',
           clipPath: 'inset(50%)',
+          whiteSpace: 'nowrap',
         }}
       >
         {announce}

@@ -22,6 +22,16 @@ export function uiHelpers(page, check) {
       check(`${slug}: ${name}`, Boolean(ok), detail ?? '');
     } catch (error) {
       check(`${slug}: ${name}`, false, String(error.message).split('\n')[0]);
+    } finally {
+      // Leave no menu, popover or dialog open to block the next check.
+      for (let i = 0; i < 3; i++) {
+        if (
+          !(await page.locator('.MuiModal-root:not(.MuiModal-hidden)').count())
+        )
+          break;
+        await page.keyboard.press('Escape');
+        await page.waitForTimeout(250);
+      }
     }
   };
   const status = (c) => c.getByRole('status').last().innerText();
@@ -577,6 +587,518 @@ export async function uiBatchOne(page, check) {
           pending === 1 &&
           /Sync automatically\s+Off/.test(applied),
         applied.replace(/\n/g, ' '),
+      ];
+    }
+  );
+}
+
+/* ------------------------------------------------- batch 2: IDs 26–50 */
+export async function uiBatchTwo(page, check) {
+  const { run, status, wait, option } = uiHelpers(page, check);
+  const focusedText = () =>
+    page.evaluate(
+      () =>
+        document.activeElement?.getAttribute('aria-label') ||
+        document.activeElement?.textContent?.trim() ||
+        document.activeElement?.id
+    );
+
+  await run(
+    'error-summary-form',
+    'lists every problem and each link focuses its field',
+    async (c) => {
+      await c.getByRole('button', { name: 'Register boat' }).click();
+      const summary = c.getByRole('alert');
+      await summary.getByText('Fix 3 problems to continue').waitFor();
+      await wait(50);
+      const summaryFocused = await summary.evaluate(
+        (el) => el === document.activeElement
+      );
+      await summary.getByRole('link', { name: /Length overall/ }).click();
+      const fieldFocused = await page.evaluate(
+        () => document.activeElement?.id
+      );
+      return [
+        summaryFocused && fieldFocused === 'esf-length',
+        `${summaryFocused} ${fieldFocused}`,
+      ];
+    }
+  );
+
+  await run(
+    'local-autosave-editor',
+    'saves after a pause, fails visibly, and retries the newest draft',
+    async (c) => {
+      const box = c.getByLabel('Passage notes');
+      await box.fill('Anchor at Gull Point if the wind backs west.');
+      const pending = await c.getByRole('status').first().innerText();
+      await c.getByText('Saved', { exact: true }).waitFor({ timeout: 4000 });
+      await c.getByRole('switch', { name: 'Simulate failed saves' }).check();
+      await box.fill('Anchor at Northbay instead.');
+      await c.getByText('Not saved').waitFor({ timeout: 4000 });
+      await c.getByRole('switch', { name: 'Simulate failed saves' }).uncheck();
+      await c.getByRole('button', { name: 'Retry save' }).click();
+      await c.getByText('Saved', { exact: true }).waitFor({ timeout: 4000 });
+      const stored = await c.getByText(/Stored copy/).innerText();
+      return [
+        pending === 'Unsaved changes' && /Northbay instead/.test(stored),
+        stored,
+      ];
+    }
+  );
+
+  await run(
+    'permission-role-editor',
+    'shows inherited permissions and reviews changes before applying',
+    async (c) => {
+      const inherited = c.getByRole('checkbox', {
+        name: /Ada: View logs \(inherited from Crew\)/,
+      });
+      const locked =
+        (await inherited.isChecked()) && (await inherited.isDisabled());
+      await c.getByRole('combobox', { name: 'Tomas’s role' }).click();
+      await option('Crew').click();
+      await c.getByRole('checkbox', { name: 'Ada: Billing' }).check();
+      await c.getByRole('button', { name: /Review changes/ }).click();
+      const review = await c.getByRole('alert').innerText();
+      await c.getByRole('button', { name: 'Apply changes' }).click();
+      const s = await status(c);
+      return [
+        locked &&
+          /Tomas: role Guest → Crew/.test(review) &&
+          /Ada: gains “Billing”/.test(review) &&
+          /Tomas \(Crew\)/.test(s) &&
+          /Ada \(Crew \+ billing\)/.test(s),
+        s,
+      ];
+    }
+  );
+
+  await run(
+    'contact-preferences-form',
+    'validates quiet hours and saves a readable summary',
+    async (c) => {
+      await c.getByRole('switch', { name: 'Quiet hours' }).check();
+      await c.getByLabel('To').fill('22:00');
+      const error = await c.getByText('Start and end must differ.').count();
+      await c.getByLabel('To').fill('06:30');
+      await c.getByRole('button', { name: 'Save preferences' }).click();
+      const s = await status(c);
+      return [
+        error === 1 &&
+          /Saved\. Email, Push for weather warnings, berth changes, quiet 22:00–06:30\./.test(
+            s
+          ),
+        s,
+      ];
+    }
+  );
+
+  await run(
+    'staged-import-wizard',
+    'maps columns, flags bad rows, keeps choices on Back, imports the rest',
+    async (c) => {
+      await c.getByRole('button', { name: 'Map columns' }).click();
+      await c.getByRole('button', { name: 'Review import' }).click();
+      const s = await status(c);
+      await c.getByRole('button', { name: 'Back' }).click();
+      const kept = await c
+        .getByRole('combobox', { name: 'Length comes from' })
+        .innerText();
+      await c.getByRole('button', { name: 'Review import' }).click();
+      await c.getByRole('button', { name: 'Import 3 rows' }).click();
+      const done = await c.getByRole('alert').innerText();
+      return [
+        /3 of 5 rows will import; 2 have problems/.test(s) &&
+          /Length \(m\)/.test(kept) &&
+          /Imported 3 vessels/.test(done),
+        `${s} | ${kept}`,
+      ];
+    }
+  );
+
+  await run(
+    'selectable-resource-grid',
+    'keeps the selection across search and both views',
+    async (c) => {
+      await c.getByRole('checkbox', { name: /Harbor chart\.pdf/ }).click();
+      await c.getByLabel('Search resources').fill('csv');
+      const s = await status(c);
+      await c.getByRole('button', { name: 'List view' }).click();
+      const tide = await c
+        .getByRole('checkbox', { name: /Tide tables\.csv/ })
+        .getAttribute('aria-checked');
+      await c.getByLabel('Search resources').fill('');
+      const harbor = await c
+        .getByRole('checkbox', { name: /Harbor chart\.pdf/ })
+        .getAttribute('aria-checked');
+      return [
+        /2 selected · 2 of 6 shown/.test(s) &&
+          tide === 'true' &&
+          harbor === 'true',
+        s,
+      ];
+    }
+  );
+
+  await run(
+    'media-library-browser',
+    'filters by type, inspects an item and fills the slot',
+    async (c) => {
+      await c.getByRole('tab', { name: 'Photos' }).click();
+      const count = await c.getByRole('button', { name: /^Inspect / }).count();
+      await c.getByRole('button', { name: 'Inspect Noon calm' }).click();
+      const dialog = page.getByRole('dialog', { name: 'Noon calm' });
+      const license = await dialog.getByText(/CC0/).count();
+      await dialog.getByRole('button', { name: 'Use as cover image' }).click();
+      const s = await c.getByRole('status').first().innerText();
+      return [
+        count === 2 &&
+          license === 1 &&
+          /Noon calm/.test(s) &&
+          (await c
+            .getByRole('img', { name: /dark sail on a pale/ })
+            .count()) === 1,
+        s,
+      ];
+    }
+  );
+
+  await run(
+    'file-details-panel',
+    'remembers the tab between files and returns focus on close',
+    async (c) => {
+      await c.getByRole('button', { name: /Harbor chart\.pdf/ }).click();
+      const drawer = page.getByRole('dialog', {
+        name: 'Harbor chart.pdf details',
+      });
+      await drawer.getByRole('tab', { name: 'Activity' }).click();
+      await page.keyboard.press('Escape');
+      await drawer.waitFor({ state: 'detached' });
+      const back = await focusedText();
+      await c.getByRole('button', { name: /Crew roster\.xlsx/ }).click();
+      const second = page.getByRole('dialog', {
+        name: 'Crew roster.xlsx details',
+      });
+      const activity = await second
+        .getByText('Ines added the night watch')
+        .count();
+      await page.keyboard.press('Escape');
+      return [/Harbor chart\.pdf/.test(back ?? '') && activity === 1, back];
+    }
+  );
+
+  await run(
+    'avatar-group-inspector',
+    'opens everyone from +N, a person’s details, and restores focus',
+    async (c) => {
+      await c.getByRole('button', { name: 'Show all 6 crew' }).click();
+      const panel = page.getByRole('dialog', { name: 'All crew' });
+      await panel.getByRole('button', { name: /Mei Lin/ }).click();
+      const role = await page
+        .getByRole('dialog', { name: 'Mei Lin' })
+        .getByText('Cook')
+        .count();
+      await page.keyboard.press('Escape');
+      await page
+        .getByRole('dialog', { name: 'Mei Lin' })
+        .waitFor({ state: 'hidden' });
+      return [
+        role === 1 && (await focusedText()) === 'Show all 6 crew',
+        await focusedText(),
+      ];
+    }
+  );
+
+  await run(
+    'activity-feed',
+    'filters by type and expands an event',
+    async (c) => {
+      await c.getByRole('button', { name: 'Edits', exact: true }).click();
+      const s = await status(c);
+      await c.getByRole('button', { name: /impeller change/ }).click();
+      const detail = await c.getByText(/two cracked vanes/).isVisible();
+      return [/2 of 4 events/.test(s) && detail, s];
+    }
+  );
+
+  await run(
+    'notification-center',
+    'marks one and then all read, with counts and an empty state',
+    async (c) => {
+      await c.getByRole('button', { name: 'Notifications, 2 unread' }).click();
+      const panel = page.getByRole('dialog', { name: 'Notifications' });
+      await panel
+        .getByRole('button', { name: 'Mark “Gale warning for tonight” read' })
+        .click();
+      const one = await panel.getByRole('tab', { name: 'Unread (1)' }).count();
+      await panel.getByRole('button', { name: 'Mark all read' }).click();
+      const empty = await panel.getByText('You’re all caught up.').count();
+      // Focus stays inside the panel, so Escape still closes it.
+      await page.keyboard.press('Escape');
+      await panel.waitFor({ state: 'hidden' });
+      return [
+        one === 1 &&
+          empty === 1 &&
+          (await c.getByRole('button', { name: 'Notifications' }).count()) ===
+            1,
+        `${one} ${empty}`,
+      ];
+    }
+  );
+
+  await run(
+    'expandable-description-list',
+    'shows only changed values and expands one',
+    async (c) => {
+      await c.getByRole('switch', { name: /Only changed values/ }).check();
+      const rows = await c.locator('dt').count();
+      await c.getByRole('button', { name: 'More about engine' }).click();
+      return [
+        rows === 2 && (await c.getByText(/Repowered in 2026/).isVisible()),
+        `rows=${rows}`,
+      ];
+    }
+  );
+
+  await run(
+    'product-comparison-matrix',
+    'marks differences and limits the comparison to three',
+    async (c) => {
+      await c.getByRole('checkbox', { name: 'Only show differences' }).check();
+      const two = await c.locator('tbody tr').count();
+      await c.getByRole('checkbox', { name: 'Petrel X' }).check();
+      const three = await c.locator('tbody tr').count();
+      const limited = await c
+        .getByRole('checkbox', { name: 'Gannet' })
+        .isDisabled();
+      return [two === 2 && three === 4 && limited, `${two} → ${three}`];
+    }
+  );
+
+  await run(
+    'selectable-pricing-table',
+    'shows explicit yearly prices and a simulated result',
+    async (c) => {
+      await c.getByRole('switch', { name: 'Bill yearly' }).check();
+      const yearly =
+        (await c.getByText('€240').count()) === 1 &&
+        (await c.getByText(/€20 a month · saves €48/).count()) === 1;
+      await c.getByRole('button', { name: 'Choose Club' }).click();
+      const s = await status(c);
+      return [yearly && /Club, billed yearly at €240/.test(s), s];
+    }
+  );
+
+  await run(
+    'search-result-list',
+    'marks matches in excerpts and filters by type',
+    async (c) => {
+      await c.getByLabel('Search the logbook').fill('gull');
+      const s = await status(c);
+      const marks = await c.locator('mark').allInnerTexts();
+      await c.getByRole('button', { name: 'Note', exact: true }).click();
+      const filtered = await status(c);
+      return [
+        /2 results for “gull”/.test(s) &&
+          marks.every((m) => m.toLowerCase() === 'gull') &&
+          /1 result for “gull”/.test(filtered),
+        `${s} | ${filtered}`,
+      ];
+    }
+  );
+
+  await run(
+    'responsive-navigation-shell',
+    'becomes a drawer when narrow and returns focus to the menu button',
+    async (c) => {
+      await c.getByRole('slider').focus();
+      await page.keyboard.press('Home');
+      await c.getByRole('button', { name: 'Open navigation' }).click();
+      await c.getByRole('button', { name: 'Crew', exact: true }).click();
+      await wait(400);
+      const heading = await c
+        .getByText('Ada, Ines and Tomas are aboard.')
+        .count();
+      return [
+        heading === 1 && (await focusedText()) === 'Open navigation',
+        await focusedText(),
+      ];
+    }
+  );
+
+  await run(
+    'workspace-switcher',
+    'filters the menu and switches the content',
+    async (c) => {
+      await c.getByRole('button', { name: /Switch workspace/ }).click();
+      await page.getByLabel('Find a workspace').fill('har');
+      const items = await page.getByRole('menuitem').allInnerTexts();
+      await page.getByRole('menuitem', { name: /Harbor office/ }).click();
+      const s = await status(c);
+      return [
+        items.length === 1 && /7 berth requests/.test(s),
+        `${items.length} ${s}`,
+      ];
+    }
+  );
+
+  await run(
+    'tabbed-document-workspace',
+    'closing the active tab focuses its neighbour',
+    async (c) => {
+      await c.getByRole('button', { name: 'Close Passage plan' }).click();
+      await wait(100);
+      const focused = await page.evaluate(
+        () =>
+          document.activeElement?.getAttribute('role') +
+          ':' +
+          document.activeElement?.textContent?.trim()
+      );
+      const selected = await c.getByRole('tab', { selected: true }).innerText();
+      await c.getByRole('button', { name: 'Open a document' }).first().click();
+      await page.getByRole('menuitem', { name: 'Logbook' }).click();
+      const now = await c.getByRole('tab', { selected: true }).innerText();
+      return [
+        /^tab:Crew roster/.test(focused) &&
+          /Crew roster/.test(selected) &&
+          /Logbook/.test(now),
+        `${focused} → ${now}`,
+      ];
+    }
+  );
+
+  await run(
+    'searchable-section-navigator',
+    'opens the path to matches and selects one',
+    async (c) => {
+      await c.getByLabel('Filter sections').fill('tid');
+      const shown = await c
+        .getByRole('navigation', { name: 'Sections' })
+        .getByRole('button')
+        .allInnerTexts();
+      await c.getByRole('button', { name: 'Tidal gates' }).click();
+      const s = await status(c);
+      return [
+        shown.join(',') === 'Planning,Tides and currents,Tidal gates' &&
+          /Tidal gates/.test(s),
+        shown.join(','),
+      ];
+    }
+  );
+
+  await run(
+    'mobile-action-navigation',
+    'keeps each area’s state while switching',
+    async (c) => {
+      await c.getByRole('button', { name: 'Chat, 3 new' }).click();
+      await c.getByLabel('Message the crew').fill('Leaving at six');
+      await c.getByRole('button', { name: 'Map' }).click();
+      const map = await c.getByText(/Next waypoint/).isVisible();
+      await c.getByRole('button', { name: 'Chat, 3 new' }).click();
+      return [
+        map &&
+          (await c.getByLabel('Message the crew').inputValue()) ===
+            'Leaving at six',
+        'kept',
+      ];
+    }
+  );
+
+  await run(
+    'field-conflict-resolver',
+    'chooses per field and saves the merged record',
+    async (c) => {
+      const save = c.getByRole('button', { name: 'Save merged version' });
+      const blocked = await save.isDisabled();
+      await c
+        .getByRole('radiogroup', { name: /Departure/ })
+        .getByText('Sat 07:30')
+        .click();
+      await c
+        .getByRole('radiogroup', { name: /First anchorage/ })
+        .getByText('Gull Point')
+        .click();
+      await save.click();
+      const s = await status(c);
+      return [
+        blocked && /departs Sat 07:30, first anchorage Gull Point/.test(s),
+        s,
+      ];
+    }
+  );
+
+  await run(
+    'resource-breadcrumb-navigator',
+    'jumps to a sibling folder and back up the path',
+    async (c) => {
+      await c
+        .getByRole('button', { name: 'Folders next to Autumn passage' })
+        .click();
+      await page.getByRole('menuitem', { name: 'Spring shakedown' }).click();
+      const list = await c
+        .getByRole('list', { name: 'Contents of Spring shakedown' })
+        .innerText();
+      await c.getByRole('button', { name: 'Boat files' }).click();
+      const top = await c
+        .getByRole('list', { name: 'Contents of Boat files' })
+        .innerText();
+      return [
+        /Checklist\.pdf/.test(list) && /Manuals/.test(top),
+        top.replace(/\n/g, ' '),
+      ];
+    }
+  );
+
+  await run(
+    'accessible-shortcut-help',
+    'opens with “?”, searches, and restores focus',
+    async (c) => {
+      await c.locator('[data-shortcut-scope]').focus();
+      await page.keyboard.press('?');
+      const dialog = page.getByRole('dialog', { name: 'Keyboard shortcuts' });
+      await dialog.getByLabel('Search shortcuts').fill('log');
+      const s = await dialog.getByRole('status').innerText();
+      await page.keyboard.press('Escape');
+      await dialog.waitFor({ state: 'detached' });
+      const back = await page.evaluate(() =>
+        document.activeElement?.hasAttribute('data-shortcut-scope')
+      );
+      return [/2 of 5 shortcuts/.test(s) && back, s];
+    }
+  );
+
+  await run(
+    'navigation-rail-details',
+    'keeps the area and page when the rail expands',
+    async (c) => {
+      await c.getByRole('button', { name: 'Boat' }).click();
+      await c.getByRole('button', { name: 'Inventory' }).click();
+      await c.getByRole('button', { name: 'Expand navigation' }).click();
+      const label = await c
+        .getByRole('navigation', { name: 'Areas' })
+        .getByText('Boat')
+        .count();
+      return [
+        label === 1 && /Inventory/.test(await status(c)),
+        await status(c),
+      ];
+    }
+  );
+
+  await run(
+    'contextual-speed-dial',
+    'shows labelled actions and fills the preview',
+    async (c) => {
+      await c.getByRole('button', { name: 'Create' }).click();
+      const labels = await c
+        .locator('.MuiSpeedDialAction-staticTooltipLabel')
+        .allInnerTexts();
+      await c.getByRole('menuitem', { name: 'Waypoint' }).click();
+      const s = await status(c);
+      return [
+        labels.includes('Waypoint') && /New waypoint/.test(s),
+        `${labels} ${s}`,
       ];
     }
   );

@@ -13,7 +13,7 @@ import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 import { build } from 'esbuild';
 import { loadPlaywright, root, serveOut } from './layerwake-browser.mjs';
-import { uiBatchOne } from './react-ui-behaviors.mjs';
+import { uiBatchOne, uiBatchTwo } from './react-ui-behaviors.mjs';
 
 const { chromium } = loadPlaywright();
 const results = [];
@@ -94,7 +94,7 @@ try {
         .getAttribute('aria-pressed')) === 'true',
     `${await page.locator('.mgx-entry').count()} of ${uiSlugs.length}`
   );
-  await page.getByLabel('Source').selectOption('mui');
+  await page.getByLabel('Source', { exact: true }).selectOption('mui');
   check(
     'the source filter narrows to Built with MUI and keeps it in the URL',
     (await page.locator('.mgx-entry').count()) ===
@@ -104,9 +104,10 @@ try {
         )
       ).length && new URL(page.url()).searchParams.get('source') === 'mui'
   );
-  await page.getByLabel('Source').selectOption('all');
+  await page.getByLabel('Source', { exact: true }).selectOption('all');
 
   await uiBatchOne(page, check);
+  await uiBatchTwo(page, check);
 
   /* --------------------------- overlays, portals and a theme switch */
   {
@@ -192,6 +193,41 @@ try {
     );
   }
   await context.close();
+
+  /* ----------------------------- nothing clipped by its preview stage */
+  for (const viewport of [
+    { width: 1360, height: 900 },
+    { width: 390, height: 844 },
+  ]) {
+    const ctx = await browser.newContext({ viewport });
+    const p = await ctx.newPage();
+    watch(p);
+    await p.goto(`${base}/motion?collection=react-ui`, {
+      waitUntil: 'networkidle',
+    });
+    const clipped = [];
+    for (const slug of uiSlugs) {
+      await p.locator(`#${slug}`).scrollIntoViewIfNeeded();
+      await p.locator(`#${slug} .lw-mui`).first().waitFor({ timeout: 10000 });
+      await p.waitForTimeout(120);
+      const [sh, ch, sw, cw] = await p
+        .locator(`#${slug} .mgx-stage`)
+        .evaluate((s) => [
+          s.scrollHeight,
+          s.clientHeight,
+          s.scrollWidth,
+          s.clientWidth,
+        ]);
+      if (sh > ch + 1 || sw > cw + 1)
+        clipped.push(`${slug} ${sw}×${sh} in ${cw}×${ch}`);
+    }
+    check(
+      `at ${viewport.width}px no preview is clipped by its stage`,
+      clipped.length === 0,
+      clipped.join(' | ')
+    );
+    await ctx.close();
+  }
 
   /* ------------------------------------------------ phone and touch */
   {
