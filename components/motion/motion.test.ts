@@ -30,10 +30,14 @@ describe('motion gallery registry', () => {
     expect(slugs).toHaveLength(EXPECTED_TOTAL);
   });
 
-  it('keeps the Motion collection at 100 and puts every category in a collection', () => {
+  it('keeps both collections at 100 and puts every category in a collection', () => {
     expect(CATALOG.filter((e) => collectionOf(e) === 'motion')).toHaveLength(
       MOTION_TOTAL
     );
+    // The React UI expansion is complete at 100 (78 MUI, 22 originals).
+    const ui = CATALOG.filter((e) => collectionOf(e) === 'react-ui');
+    expect(ui).toHaveLength(100);
+    expect(ui.filter((e) => e.source === 'mui')).toHaveLength(78);
     const ids = COLLECTIONS.map((c) => c.id);
     for (const c of CATEGORIES) expect(ids, c.id).toContain(c.collection);
   });
