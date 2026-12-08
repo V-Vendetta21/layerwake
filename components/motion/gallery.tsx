@@ -610,6 +610,7 @@ export function MotionGallery() {
           <span>Source</span>
           <select
             className='lw-input'
+            aria-label='Source'
             value={source}
             onChange={(event) => setSource(event.target.value as SourceFilter)}
           >
