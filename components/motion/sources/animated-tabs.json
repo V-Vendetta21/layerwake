@@ -1,5 +1,6 @@
 {
   "usage": "import { AnimatedTabs } from './animated-tabs';\n\nconst TABS = [\n  {\n    id: 'today',\n    label: 'Today',\n    content: 'Calm until dusk, wind from the west.',\n  },\n  {\n    id: 'tomorrow',\n    label: 'Tomorrow',\n    content: 'Swell builds to one metre by noon.',\n  },\n  {\n    id: 'week',\n    label: 'This week',\n    content: 'Settled through Friday, then a front.',\n  },\n];\n\nexport default function Demo() {\n  return (\n    <div style={{ width: 340, maxWidth: '100%' }}>\n      <AnimatedTabs tabs={TABS} label='Forecast range' />\n    </div>\n  );\n}\n",
+  "packages": {},
   "files": [
     {
       "name": "animated-tabs.tsx",

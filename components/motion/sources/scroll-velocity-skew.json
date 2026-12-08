@@ -1,5 +1,6 @@
 {
   "usage": "import { SkewStrip, VelocityScroller } from './scroll-velocity-skew';\n\nconst P = [\n  'Flick the scroll wheel or swipe quickly: the bands lean with your speed and straighten when you stop.',\n  'Weather routing starts with the big picture: where the highs sit and how fast the lows are moving.',\n  'Then zoom in on the local effects, where headlands bend the wind and tides change the sea state.',\n  'A good plan has an exit at every stage, a port you can reach if the forecast turns out wrong.',\n  'Write it down, share it with the crew and keep it where everyone can see it underway.',\n];\n\nexport default function Demo() {\n  return (\n    <div style={{ width: 340, maxWidth: '100%' }}>\n      <VelocityScroller label='Passage notes'>\n        <p>{P[0]}</p>\n        <SkewStrip>≈ PASSAGE NOTES ≈ PASSAGE NOTES ≈ PASSAGE NOTES</SkewStrip>\n        <p>{P[1]}</p>\n        <p>{P[2]}</p>\n        <SkewStrip>≈ LOCAL EFFECTS ≈ LOCAL EFFECTS ≈ LOCAL EFFECTS</SkewStrip>\n        <p>{P[3]}</p>\n        <SkewStrip>≈ EXITS ≈ EXITS ≈ EXITS ≈ EXITS ≈ EXITS</SkewStrip>\n        <p>{P[4]}</p>\n      </VelocityScroller>\n    </div>\n  );\n}\n",
+  "packages": {},
   "files": [
     {
       "name": "scroll-velocity-skew.tsx",

@@ -1,5 +1,6 @@
 {
   "usage": "import { HoverLiftCard } from './hover-lift-card';\n\nexport default function Demo() {\n  return (\n    <HoverLiftCard\n      href='#hover-lift-card'\n      style={{ width: 260, maxWidth: '100%' }}\n    >\n      <strong style={{ display: 'block', fontSize: 17 }}>Harbor guide</strong>\n      <span style={{ display: 'block', marginTop: 6, color: '#b8b8b8' }}>\n        Berths, fuel docks and where to find coffee before six.\n      </span>\n    </HoverLiftCard>\n  );\n}\n",
+  "packages": {},
   "files": [
     {
       "name": "hover-lift-card.tsx",

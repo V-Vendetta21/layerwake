@@ -1,5 +1,6 @@
 {
   "usage": "import { StaggeredText } from './staggered-text';\n\nexport default function Demo() {\n  return (\n    <div\n      style={{ maxWidth: 320, fontSize: 24, fontWeight: 700, lineHeight: 1.25 }}\n    >\n      <StaggeredText\n        as='h3'\n        text='Every word arrives a beat after the last one.'\n        stagger={80}\n      />\n    </div>\n  );\n}\n",
+  "packages": {},
   "files": [
     {
       "name": "staggered-text.tsx",

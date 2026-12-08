@@ -1,5 +1,6 @@
 {
   "usage": "import { useState } from 'react';\nimport { ContextMenu } from './context-menu';\n\nconst ITEMS = [\n  { id: 'mark', label: 'Drop a waypoint' },\n  { id: 'measure', label: 'Measure from here' },\n  { id: 'note', label: 'Add a note' },\n];\n\nexport default function Demo() {\n  const [last, setLast] = useState(\n    'Right-click the chart, press Shift+F10, or tap Actions.'\n  );\n  return (\n    <div style={{ display: 'grid', gap: 10, width: 320, maxWidth: '100%' }}>\n      <ContextMenu\n        items={ITEMS}\n        label='Chart'\n        onSelect={(id) =>\n          setLast(`Chose: ${ITEMS.find((i) => i.id === id)!.label}`)\n        }\n      >\n        <strong>Chart area</strong>\n        <p style={{ margin: '6px 0 0', color: '#b8b8b8', fontSize: 13 }}>\n          The menu opens where you click.\n        </p>\n      </ContextMenu>\n      <span role='status' style={{ color: '#b8b8b8', fontSize: 13 }}>\n        {last}\n      </span>\n    </div>\n  );\n}\n",
+  "packages": {},
   "files": [
     {
       "name": "context-menu.tsx",

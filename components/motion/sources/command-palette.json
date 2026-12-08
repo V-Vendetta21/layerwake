@@ -1,5 +1,6 @@
 {
   "usage": "import { useState } from 'react';\nimport { CommandPalette, type Command } from './command-palette';\n\nconst COMMANDS: Command[] = [\n  { id: 'route', label: 'Plot a new route', hint: 'R' },\n  { id: 'tide', label: 'Show tide table', hint: 'T' },\n  { id: 'weather', label: 'Check the forecast', hint: 'W' },\n  { id: 'log', label: 'Open the logbook', hint: 'L' },\n  { id: 'crew', label: 'Message the crew', hint: 'M' },\n];\n\nexport default function Demo() {\n  const [last, setLast] = useState<string | null>(null);\n  return (\n    <div style={{ display: 'grid', gap: 14, justifyItems: 'center' }}>\n      <CommandPalette\n        commands={COMMANDS}\n        label='Open command palette'\n        onRun={(c) => setLast(c.label)}\n      />\n      <span role='status' style={{ color: '#b8b8b8' }}>\n        {last ? `Ran: ${last}` : 'Press Ctrl+K or ⌘K, or use the button.'}\n      </span>\n    </div>\n  );\n}\n",
+  "packages": {},
   "files": [
     {
       "name": "command-palette.tsx",

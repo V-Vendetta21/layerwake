@@ -1,5 +1,6 @@
 {
   "usage": "import { useState } from 'react';\nimport { AsciiGlimmerPanel } from './ascii-glimmer-panel';\n\nexport default function Demo() {\n  const [run, setRun] = useState(0);\n  return (\n    <div\n      style={{\n        display: 'grid',\n        gap: 10,\n        width: 340,\n        maxWidth: '100%',\n        justifyItems: 'center',\n      }}\n    >\n      <AsciiGlimmerPanel playKey={run}>\n        <strong style={{ display: 'block', fontSize: 18 }}>\n          Weather station online\n        </strong>\n        <span style={{ fontSize: 13, color: '#b8b8b8' }}>\n          Last reading 2 minutes ago\n        </span>\n      </AsciiGlimmerPanel>\n      <button\n        type='button'\n        onClick={() => setRun((n) => n + 1)}\n        style={{\n          minHeight: 44,\n          padding: '0 16px',\n          border: '1px solid #474747',\n          borderRadius: 8,\n          background: '#121212',\n          color: '#ffffff',\n          font: 'inherit',\n          fontWeight: 600,\n          cursor: 'pointer',\n        }}\n      >\n        Replay wave\n      </button>\n    </div>\n  );\n}\n",
+  "packages": {},
   "files": [
     {
       "name": "ascii-glimmer-panel.tsx",

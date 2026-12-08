@@ -1,5 +1,6 @@
 {
   "usage": "import { useState } from 'react';\nimport { TokenChipEntry } from './token-chip-entry';\n\nexport default function Demo() {\n  const [tags, setTags] = useState(['Sailing', 'Coastal']);\n  return (\n    <div style={{ width: 320, maxWidth: '100%' }}>\n      <TokenChipEntry value={tags} onChange={setTags} label='Trip tags' />\n    </div>\n  );\n}\n",
+  "packages": {},
   "files": [
     {
       "name": "token-chip-entry.tsx",

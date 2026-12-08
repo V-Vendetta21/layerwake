@@ -1,5 +1,6 @@
 {
   "usage": "import { useState } from 'react';\nimport { RouteTransitionCurtain } from './route-transition-curtain';\n\nconst VIEWS = [\n  {\n    id: 'plan',\n    title: 'Plan',\n    content: (\n      <p style={{ margin: 0 }}>\n        Depart 06:30 on the ebb. Arrive before the sea breeze.\n      </p>\n    ),\n  },\n  {\n    id: 'crew',\n    title: 'Crew',\n    content: <p style={{ margin: 0 }}>Skipper, navigator and one deckhand.</p>,\n  },\n  {\n    id: 'kit',\n    title: 'Kit',\n    content: (\n      <p style={{ margin: 0 }}>\n        Lifejackets, radio, flares, spare line and a paper chart.\n      </p>\n    ),\n  },\n];\n\nexport default function Demo() {\n  const [view, setView] = useState('plan');\n  return (\n    <div style={{ width: 320, maxWidth: '100%' }}>\n      <RouteTransitionCurtain\n        views={VIEWS}\n        current={view}\n        onNavigate={setView}\n        label='Trip sections'\n      />\n    </div>\n  );\n}\n",
+  "packages": {},
   "files": [
     {
       "name": "route-transition-curtain.tsx",

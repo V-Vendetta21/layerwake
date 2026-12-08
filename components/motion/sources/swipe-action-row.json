@@ -1,5 +1,6 @@
 {
   "usage": "import { useState } from 'react';\nimport { SwipeActionRow } from './swipe-action-row';\n\nconst MESSAGES = [\n  'Ferry times changed',\n  'Harbor fees for March',\n  'Crew rota is ready',\n];\nconst ACTIONS = [\n  { id: 'archive', label: 'Archive' },\n  { id: 'delete', label: 'Delete', tone: 'danger' as const },\n];\n\nexport default function Demo() {\n  const [log, setLog] = useState('Swipe a row left, or use its More button.');\n  return (\n    <div style={{ display: 'grid', gap: 8, width: 320, maxWidth: '100%' }}>\n      {MESSAGES.map((m) => (\n        <SwipeActionRow\n          key={m}\n          name={m}\n          actions={ACTIONS}\n          onAction={(id) =>\n            setLog(`${id === 'archive' ? 'Archived' : 'Deleted'}: ${m}`)\n          }\n        >\n          <strong style={{ display: 'block', fontSize: 14 }}>{m}</strong>\n          <span style={{ color: '#b8b8b8', fontSize: 12 }}>Harbor office</span>\n        </SwipeActionRow>\n      ))}\n      <span role='status' style={{ color: '#b8b8b8', fontSize: 13 }}>\n        {log}\n      </span>\n    </div>\n  );\n}\n",
+  "packages": {},
   "files": [
     {
       "name": "swipe-action-row.tsx",

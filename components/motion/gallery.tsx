@@ -15,11 +15,25 @@ import {
   ResetIcon,
   StarIcon,
 } from '@/components/layerwake/icons';
-import { CATALOG, CATEGORIES } from './catalog';
+import { CATALOG, CATEGORIES, COLLECTIONS, collectionOf } from './catalog';
+import { MuiOverlayContainer } from './shared/mui-overlay';
 import { DEMOS, SOURCES } from './loaders.generated';
-import type { CatalogEntry, MotionCategory, MotionSource } from './types';
+import type {
+  CatalogEntry,
+  MotionCategory,
+  MotionCollection,
+  MotionSource,
+  MotionSourceKind,
+} from './types';
 
 type View = 'preview' | 'code';
+
+const SOURCE_LABEL: Record<MotionSourceKind, string> = {
+  mui: 'Built with MUI',
+  original: 'Layerwake original',
+};
+const sourceOf = (entry: CatalogEntry): MotionSourceKind =>
+  entry.source ?? 'original';
 
 const LABEL = Object.fromEntries(
   CATEGORIES.map((c) => [c.id, c.label])
@@ -134,6 +148,24 @@ const NOTE = {
   usage: 'Production example: theme a whole page',
 };
 
+function InstallCommand({ packages }: { packages: Record<string, string> }) {
+  const ref = useRef<HTMLElement>(null);
+  const command = `npm install ${Object.entries(packages)
+    .map(([name, range]) => `${name}@${range}`)
+    .join(' ')}`;
+  return (
+    <span className='mgx-install'>
+      <code ref={ref}>{command}</code>
+      <CopyButton
+        label='Copy install command'
+        name='install command'
+        text={command}
+        target={ref}
+      />
+    </span>
+  );
+}
+
 function CodePanel({ entry }: { entry: CatalogEntry }) {
   const [source, setSource] = useState<MotionSource | null>(null);
   const [failed, setFailed] = useState(false);
@@ -168,10 +200,21 @@ function CodePanel({ entry }: { entry: CatalogEntry }) {
   return (
     <div className='mgx-codepanel'>
       <ol className='mgx-steps'>
-        <li>
-          Needs <strong>React 18 or newer</strong> and TypeScript. No other
-          packages to install.
-        </li>
+        {Object.keys(source.packages).length === 0 ? (
+          <li>
+            Needs <strong>React 18 or newer</strong> and TypeScript. No other
+            packages to install.
+          </li>
+        ) : (
+          <li>
+            Needs <strong>React 18 or newer</strong> and TypeScript. Install:
+            <InstallCommand packages={source.packages} />
+            {Object.keys(source.packages).some((p) => p.startsWith('@mui/'))
+              ? 'Material UI and MUI X Community are MIT licensed. '
+              : null}
+            The theme provider in the files below sets up everything else.
+          </li>
+        )}
         <li>
           Copy {files.length === 2 ? 'both' : `all ${files.length}`} files below
           into one folder:{' '}
@@ -258,10 +301,14 @@ function Entry({ entry }: { entry: CatalogEntry }) {
   };
 
   const Demo = DEMOS[entry.slug];
+  // React UI previews follow the site theme and keep their dialogs inside
+  // the stage. Motion previews sit on a dark stage, as designed.
+  const ui = collectionOf(entry) === 'react-ui';
+  const [stage, setStage] = useState<HTMLDivElement | null>(null);
   return (
     <article ref={card} id={entry.slug} className='mgx-entry' data-view={view}>
       <header
-        className={`mgx-entry__head${entry.usedInSite ? ' mgx-entry__head--badged' : ''}`}
+        className={`mgx-entry__head${entry.usedInSite || collectionOf(entry) === 'react-ui' ? ' mgx-entry__head--badged' : ''}`}
       >
         <div>
           <h2>
@@ -271,6 +318,26 @@ function Entry({ entry }: { entry: CatalogEntry }) {
             </a>
           </h2>
           <p>{entry.purpose}</p>
+          <p className='mgx-provenance' data-source={sourceOf(entry)}>
+            {SOURCE_LABEL[sourceOf(entry)]}
+            {entry.docs?.length ? (
+              <>
+                {' · Docs: '}
+                {entry.docs.map((doc, index) => (
+                  <span key={doc.href}>
+                    {index > 0 ? ', ' : ''}
+                    <a href={doc.href} target='_blank' rel='noreferrer'>
+                      {doc.label}
+                      <span className='lw-sr'>
+                        {' '}
+                        (MUI documentation, opens in a new tab)
+                      </span>
+                    </a>
+                  </span>
+                ))}
+              </>
+            ) : null}
+          </p>
         </div>
         <div className='mgx-entry__meta'>
           {entry.usedInSite ? (
@@ -336,17 +403,26 @@ function Entry({ entry }: { entry: CatalogEntry }) {
         hidden={view !== 'preview'}
         className='mgx-preview'
       >
-        <div className='mgx-stage lw-dots lw-island-dark'>
+        <div
+          ref={setStage}
+          className={
+            ui
+              ? 'mgx-stage mgx-stage--ui lw-dots lw-mui-stage'
+              : 'mgx-stage lw-dots lw-island-dark'
+          }
+        >
           {inView && view === 'preview' && Demo ? (
-            <Suspense
-              fallback={
-                <span className='mgx-loading' role='status'>
-                  Loading preview…
-                </span>
-              }
-            >
-              <Demo key={run} />
-            </Suspense>
+            <MuiOverlayContainer.Provider value={ui ? stage : null}>
+              <Suspense
+                fallback={
+                  <span className='mgx-loading' role='status'>
+                    Loading preview…
+                  </span>
+                }
+              >
+                <Demo key={run} />
+              </Suspense>
+            </MuiOverlayContainer.Provider>
           ) : null}
         </div>
         <p className='mgx-cue'>
@@ -371,6 +447,7 @@ function matches(entry: CatalogEntry, words: string[]) {
     entry.slug,
     entry.purpose,
     LABEL[entry.category],
+    SOURCE_LABEL[sourceOf(entry)],
     ...entry.keywords,
   ]
     .join(' ')
@@ -378,28 +455,81 @@ function matches(entry: CatalogEntry, words: string[]) {
   return words.every((word) => haystack.includes(word));
 }
 
+type CollectionFilter = MotionCollection | 'all';
+type SourceFilter = MotionSourceKind | 'all';
+const isCollection = (v: string | null): v is MotionCollection =>
+  COLLECTIONS.some((c) => c.id === v);
+const isSource = (v: string | null): v is MotionSourceKind =>
+  v === 'mui' || v === 'original';
+
 export function MotionGallery() {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<MotionCategory | 'all'>('all');
+  const [collection, setCollection] = useState<CollectionFilter>('all');
+  const [source, setSource] = useState<SourceFilter>('all');
   const [pendingScroll, setPendingScroll] = useState<string | null>(null);
+
+  // ?collection=react-ui&source=mui makes a filtered view shareable.
+  const [urlRead, setUrlRead] = useState(false);
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const c = params.get('collection');
+    const s = params.get('source');
+    if (isCollection(c)) setCollection(c);
+    if (isSource(s)) setSource(s);
+    setUrlRead(true);
+  }, []);
+  useEffect(() => {
+    if (!urlRead) return;
+    const url = new URL(window.location.href);
+    if (collection === 'all') url.searchParams.delete('collection');
+    else url.searchParams.set('collection', collection);
+    if (source === 'all') url.searchParams.delete('source');
+    else url.searchParams.set('source', source);
+    if (url.href !== window.location.href)
+      window.history.replaceState(window.history.state, '', url);
+  }, [collection, source, urlRead]);
+
+  const inScope = (entry: CatalogEntry) =>
+    (collection === 'all' || collectionOf(entry) === collection) &&
+    (source === 'all' || sourceOf(entry) === source);
 
   const categories = useMemo(
     () =>
-      CATEGORIES.map((item) => ({
-        ...item,
-        count: CATALOG.filter((entry) => entry.category === item.id).length,
-      })).filter((item) => item.count > 0),
-    []
+      CATEGORIES.filter(
+        (item) => collection === 'all' || item.collection === collection
+      )
+        .map((item) => ({
+          ...item,
+          count: CATALOG.filter(
+            (entry) => entry.category === item.id && inScope(entry)
+          ).length,
+        }))
+        .filter((item) => item.count > 0),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [collection, source]
+  );
+
+  // A category that the collection or source no longer offers is dropped.
+  useEffect(() => {
+    if (category !== 'all' && !categories.some((c) => c.id === category))
+      setCategory('all');
+  }, [categories, category]);
+
+  const scoped = useMemo(
+    () => CATALOG.filter(inScope),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [collection, source]
   );
 
   const shown = useMemo(() => {
     const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-    return CATALOG.filter(
+    return scoped.filter(
       (entry) =>
         (category === 'all' || entry.category === category) &&
         matches(entry, words)
     );
-  }, [query, category]);
+  }, [query, category, scoped]);
 
   // A deep link always lands on its component: if the current search or
   // filter hides it, the filters are cleared first.
@@ -412,6 +542,8 @@ export function MotionGallery() {
       if (!shownRef.current.some((entry) => entry.slug === slug)) {
         setQuery('');
         setCategory('all');
+        setCollection('all');
+        setSource('all');
       }
       setPendingScroll(slug);
     };
@@ -426,11 +558,23 @@ export function MotionGallery() {
     setPendingScroll(null);
   }, [pendingScroll, shown]);
 
-  const filtered = query !== '' || category !== 'all';
+  const filtered =
+    query !== '' ||
+    category !== 'all' ||
+    collection !== 'all' ||
+    source !== 'all';
   const clear = () => {
     setQuery('');
     setCategory('all');
+    setCollection('all');
+    setSource('all');
   };
+  const collectionCount = (id: CollectionFilter) =>
+    CATALOG.filter(
+      (entry) =>
+        (id === 'all' || collectionOf(entry) === id) &&
+        (source === 'all' || sourceOf(entry) === source)
+    ).length;
 
   return (
     <>
@@ -445,6 +589,35 @@ export function MotionGallery() {
             onChange={(event) => setQuery(event.target.value)}
           />
         </label>
+        <div className='mgx-seg' role='group' aria-label='Filter by collection'>
+          {(['all', ...COLLECTIONS.map((c) => c.id)] as CollectionFilter[]).map(
+            (id) => (
+              <button
+                key={id}
+                type='button'
+                aria-pressed={collection === id}
+                onClick={() => setCollection(id)}
+              >
+                {id === 'all'
+                  ? 'All collections'
+                  : COLLECTIONS.find((c) => c.id === id)!.label}{' '}
+                <span className='mgx-filters__n'>{collectionCount(id)}</span>
+              </button>
+            )
+          )}
+        </div>
+        <label className='mgx-source'>
+          <span>Source</span>
+          <select
+            className='lw-input'
+            value={source}
+            onChange={(event) => setSource(event.target.value as SourceFilter)}
+          >
+            <option value='all'>Any source</option>
+            <option value='mui'>{SOURCE_LABEL.mui}</option>
+            <option value='original'>{SOURCE_LABEL.original}</option>
+          </select>
+        </label>
         <div
           className='mgx-filters'
           role='group'
@@ -455,7 +628,7 @@ export function MotionGallery() {
             aria-pressed={category === 'all'}
             onClick={() => setCategory('all')}
           >
-            All <span className='mgx-filters__n'>{CATALOG.length}</span>
+            All <span className='mgx-filters__n'>{scoped.length}</span>
           </button>
           {categories.map((item) => (
             <button

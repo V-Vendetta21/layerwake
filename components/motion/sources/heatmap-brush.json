@@ -1,5 +1,6 @@
 {
   "usage": "import { HeatmapBrush } from './heatmap-brush';\n\nconst DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];\nconst WEEKS = ['Week 1', 'Week 2', 'Week 3', 'Week 4'];\n// Boats launched per day from the public slipway (fixture data).\nconst VALUES = [\n  [3, 5, 4, 6, 9, 14, 12],\n  [2, 4, 6, 5, 8, 16, 15],\n  [4, 3, 5, 7, 10, 18, 13],\n  [1, 2, 3, 4, 7, 12, 9],\n];\n\nexport default function Demo() {\n  return (\n    <div style={{ width: 340, maxWidth: '100%' }}>\n      <HeatmapBrush\n        values={VALUES}\n        rowLabels={WEEKS}\n        columnLabels={DAYS}\n        label='Slipway launches per day'\n      />\n    </div>\n  );\n}\n",
+  "packages": {},
   "files": [
     {
       "name": "heatmap-brush.tsx",

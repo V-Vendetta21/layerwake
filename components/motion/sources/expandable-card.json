@@ -1,5 +1,6 @@
 {
   "usage": "import { ExpandableCard } from './expandable-card';\n\nexport default function Demo() {\n  return (\n    <div style={{ width: 320, maxWidth: '100%' }}>\n      <ExpandableCard title='Tide table' summary='High water at 14:20'>\n        <p style={{ margin: 0 }}>\n          Low water follows at 20:45 with a range of 3.1 m. Springs return on\n          Thursday, so allow extra depth under the keel.\n        </p>\n      </ExpandableCard>\n    </div>\n  );\n}\n",
+  "packages": {},
   "files": [
     {
       "name": "expandable-card.tsx",

@@ -1,5 +1,6 @@
 {
   "usage": "import { useState } from 'react';\nimport { VerificationCodeSlots } from './verification-code-slots';\n\n// Fictional demo code. Nothing is sent anywhere.\nconst DEMO_CODE = '482916';\n\nexport default function Demo() {\n  const [code, setCode] = useState('');\n  const [result, setResult] = useState<'idle' | 'ok' | 'wrong'>('idle');\n  return (\n    <div style={{ display: 'grid', gap: 8 }}>\n      <VerificationCodeSlots\n        value={code}\n        onChange={(v) => {\n          setCode(v);\n          setResult('idle');\n        }}\n        onComplete={(v) => setResult(v === DEMO_CODE ? 'ok' : 'wrong')}\n        label='Test code (try 482916)'\n        error={\n          result === 'wrong'\n            ? 'That code does not match. Try 482916.'\n            : undefined\n        }\n      />\n      <span\n        role='status'\n        style={{\n          color: result === 'ok' ? '#ffffff' : '#b8b8b8',\n          fontSize: 13,\n          fontWeight: result === 'ok' ? 700 : 400,\n        }}\n      >\n        {result === 'ok'\n          ? '✓ Code accepted (demo)'\n          : 'Type or paste six digits.'}\n      </span>\n    </div>\n  );\n}\n",
+  "packages": {},
   "files": [
     {
       "name": "verification-code-slots.tsx",

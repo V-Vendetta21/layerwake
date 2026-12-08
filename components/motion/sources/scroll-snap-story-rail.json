@@ -1,5 +1,6 @@
 {
   "usage": "import { ScrollSnapStoryRail } from './scroll-snap-story-rail';\n\nconst STORIES = [\n  ['06:00', 'Engine checks and a coffee in the cockpit.'],\n  ['07:30', 'Out past the breakwater on the ebb.'],\n  ['11:00', 'Dolphins for twenty minutes off the bow.'],\n  ['15:00', 'Wind backs; reef early and press on.'],\n  ['18:30', 'Alongside in a new harbor, tired and happy.'],\n];\n\nexport default function Demo() {\n  return (\n    <div style={{ width: 340, maxWidth: '100%' }}>\n      <ScrollSnapStoryRail\n        label='Passage day'\n        slides={STORIES.map(([time, text]) => (\n          <>\n            <span\n              style={{\n                fontSize: 12,\n                fontWeight: 700,\n                letterSpacing: '0.08em',\n                opacity: 0.8,\n              }}\n            >\n              {time}\n            </span>\n            <p style={{ margin: '8px 0 0', fontSize: 17, fontWeight: 600 }}>\n              {text}\n            </p>\n          </>\n        ))}\n      />\n    </div>\n  );\n}\n",
+  "packages": {},
   "files": [
     {
       "name": "scroll-snap-story-rail.tsx",

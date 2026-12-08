@@ -1,5 +1,6 @@
 {
   "usage": "import { useState } from 'react';\nimport { ToggleIconMorph } from './toggle-icon-morph';\n\nexport default function Demo() {\n  const [open, setOpen] = useState(false);\n  return (\n    <div\n      style={{ display: 'grid', gap: 12, justifyItems: 'center', width: 260 }}\n    >\n      <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>\n        <ToggleIconMorph\n          open={open}\n          onOpenChange={setOpen}\n          label='Add waypoint'\n          aria-controls='waypoint-form'\n        />\n        <span style={{ fontWeight: 600 }}>\n          {open ? 'Close form' : 'Add waypoint'}\n        </span>\n      </div>\n      <div\n        id='waypoint-form'\n        hidden={!open}\n        style={{\n          width: '100%',\n          padding: 12,\n          border: '1px solid #303030',\n          borderRadius: 10,\n          background: '#121212',\n          color: '#b8b8b8',\n        }}\n      >\n        Waypoint form: name, latitude, longitude.\n      </div>\n    </div>\n  );\n}\n",
+  "packages": {},
   "files": [
     {
       "name": "toggle-icon-morph.tsx",

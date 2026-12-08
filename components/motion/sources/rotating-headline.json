@@ -1,5 +1,6 @@
 {
   "usage": "import { RotatingHeadline } from './rotating-headline';\n\nconst PHRASES = ['small screens', 'slow networks', 'tired eyes', 'real people'];\n\nexport default function Demo() {\n  return (\n    <div style={{ fontSize: 26 }}>\n      <RotatingHeadline prefix='Design for' phrases={PHRASES} interval={1800} />\n    </div>\n  );\n}\n",
+  "packages": {},
   "files": [
     {
       "name": "rotating-headline.tsx",

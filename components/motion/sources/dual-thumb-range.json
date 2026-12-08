@@ -1,5 +1,6 @@
 {
   "usage": "import { useState } from 'react';\nimport { DualThumbRange } from './dual-thumb-range';\n\nexport default function Demo() {\n  const [range, setRange] = useState<[number, number]>([8, 18]);\n  return (\n    <div style={{ display: 'grid', gap: 8, width: 320, maxWidth: '100%' }}>\n      <DualThumbRange\n        value={range}\n        onChange={setRange}\n        min={0}\n        max={30}\n        minGap={2}\n        labels={['Lowest wind', 'Highest wind']}\n        format={(v) => `${v} kn`}\n      />\n      <span style={{ color: '#b8b8b8', fontSize: 13 }}>\n        Show days with {range[0]}–{range[1]} knots of wind.\n      </span>\n    </div>\n  );\n}\n",
+  "packages": {},
   "files": [
     {
       "name": "dual-thumb-range.tsx",

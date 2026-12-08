@@ -1,5 +1,6 @@
 {
   "usage": "import { KineticUnderline } from './kinetic-underline';\n\nexport default function Demo() {\n  return (\n    <nav\n      aria-label='Example links'\n      style={{ display: 'flex', gap: 28, fontSize: 18 }}\n    >\n      <KineticUnderline href='#kinetic-underline'>Tides</KineticUnderline>\n      <KineticUnderline href='#kinetic-underline'>Charts</KineticUnderline>\n      <KineticUnderline href='#kinetic-underline'>Moorings</KineticUnderline>\n    </nav>\n  );\n}\n",
+  "packages": {},
   "files": [
     {
       "name": "kinetic-underline.tsx",

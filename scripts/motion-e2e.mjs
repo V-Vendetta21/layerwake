@@ -40,11 +40,16 @@ for (const file of (await readdir(sourceDir)).sort())
     await readFile(path.join(sourceDir, file), 'utf8')
   );
 const slugs = Object.keys(sources);
-const EXPECTED = Number(
-  /EXPECTED_TOTAL = (\d+)/.exec(
-    await readFile(path.join(root, 'components/motion/catalog.ts'), 'utf8')
-  )[1]
-);
+// Every registry entry, in both collections, has exactly one slug line.
+const EXPECTED = (
+  await Promise.all(
+    ['catalog.ts', 'catalog-react-ui.ts'].map((file) =>
+      readFile(path.join(root, 'components/motion', file), 'utf8')
+    )
+  )
+)
+  .join('\n')
+  .match(/^\s+slug: '/gm).length;
 const N = slugs.length;
 const COPY_LABEL = {
   component: 'Copy component',
@@ -108,7 +113,11 @@ try {
         () => false
       )) &&
       (await card.locator('.mgx-entry__head h2').innerText()).length > 3 &&
-      (await card.locator('.mgx-entry__head p').innerText()).length > 10 &&
+      (
+        await card
+          .locator('.mgx-entry__head p:not(.mgx-provenance)')
+          .innerText()
+      ).length > 10 &&
       (await card.locator('.mgx-cue').innerText()).length > 5;
     if (!ok) missing.push(`${slug} (preview)`);
 
@@ -134,6 +143,10 @@ try {
       ...parts.map((f) => f.code),
     ];
     const labels = [
+      // Entries with npm packages start with their install command.
+      ...(Object.keys(sources[slug].packages).length
+        ? ['Copy install command']
+        : []),
       'Copy usage',
       ...examples.map(() => 'Copy site usage'),
       ...parts.map((f) => COPY_LABEL[f.kind]),
@@ -711,7 +724,8 @@ try {
     }
     await writeFile(
       path.join(dir, 'index.html'),
-      '<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="bundle.css"><body style="font-family:system-ui;padding:40px"><div id="root"></div><script src="bundle.js"></script>'
+      // Only components with their own CSS produce a stylesheet.
+      `<!doctype html><meta charset="utf-8">${sources[slug].files.some((f) => f.name.endsWith('.css')) ? '<link rel="stylesheet" href="bundle.css">' : ''}<body style="font-family:system-ui;padding:40px"><div id="root"></div><script src="bundle.js"></script>`
     );
     const tab = await standalone.newPage();
     const tabErrors = [];
@@ -735,7 +749,7 @@ try {
   }
   await standalone.close();
   check(
-    `all ${N} copied examples build and run outside Layerwake with only React`,
+    `all ${N} copied examples build and run outside Layerwake with only their documented packages`,
     failures.length === 0,
     failures.join(' | ')
   );

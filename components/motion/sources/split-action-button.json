@@ -1,5 +1,6 @@
 {
   "usage": "import { useState } from 'react';\nimport { SplitActionButton } from './split-action-button';\n\nconst OPTIONS = [\n  { id: 'draft', label: 'Save as draft' },\n  { id: 'share', label: 'Save and share with crew' },\n];\n\nexport default function Demo() {\n  const [outcome, setOutcome] = useState('Nothing saved yet.');\n  return (\n    <div\n      style={{\n        display: 'grid',\n        gap: 14,\n        justifyItems: 'center',\n        minHeight: 170,\n        alignContent: 'start',\n        paddingTop: 20,\n      }}\n    >\n      <SplitActionButton\n        label='Save route'\n        menuLabel='More save options'\n        onAction={() => setOutcome('Saved the route.')}\n        options={OPTIONS}\n        onSelect={(id) =>\n          setOutcome(\n            id === 'draft'\n              ? 'Saved as a draft.'\n              : 'Saved and shared with the crew.'\n          )\n        }\n      />\n      <span role='status' style={{ color: '#b8b8b8' }}>\n        {outcome}\n      </span>\n    </div>\n  );\n}\n",
+  "packages": {},
   "files": [
     {
       "name": "split-action-button.tsx",
