@@ -26,7 +26,7 @@
   --lw-accent-soft: #1e2329;
   --lw-focus: #dce9f7;
   --lw-dots: #242424;
-  --lw-scrim: rgba(8, 8, 8, 0.92);
+  --lw-scrim: rgba(8, 8, 8, 0.95);
   --lw-shadow: rgba(0, 0, 0, 0.35);
   --lw-shadow-sample: rgba(0, 0, 0, 0.45);
   --lw-code-text: #e8e8e8;
@@ -81,7 +81,7 @@ html[data-theme='light'] .lw-app {
   --lw-accent-soft: #ebebeb;
   --lw-focus: #0a0a0a;
   --lw-dots: #dadada;
-  --lw-scrim: rgba(245, 245, 245, 0.94);
+  --lw-scrim: rgba(245, 245, 245, 0.97);
   --lw-shadow: rgba(0, 0, 0, 0.16);
   --lw-shadow-sample: rgba(0, 0, 0, 0.25);
   --lw-code-text: #1a1a1a;
@@ -95,11 +95,11 @@ html[data-theme='light'] .lw-app {
   color-scheme: light;
 }
 
-/* A default border color for the app's own UI. Imported components are left
-   alone, so their rendering never depends on the site theme. */
-.lw-app :where(*:not(.lw-render, .lw-render *)),
-.lw-app :where(*:not(.lw-render, .lw-render *))::before,
-.lw-app :where(*:not(.lw-render, .lw-render *))::after {
+/* A default border color for the app's own UI. Imported components and MUI
+   examples (.lw-mui, styled by their own theme) are left alone. */
+.lw-app :where(*:not(.lw-render, .lw-render *, .lw-mui, .lw-mui *)),
+.lw-app :where(*:not(.lw-render, .lw-render *, .lw-mui, .lw-mui *))::before,
+.lw-app :where(*:not(.lw-render, .lw-render *, .lw-mui, .lw-mui *))::after {
   border-color: var(--lw-line);
 }
 
@@ -119,9 +119,14 @@ html[data-theme='light'] .lw-app {
   caret-color: var(--lw-accent-text);
 }
 
-.lw-app :focus-visible {
+/* MUI examples are left out: their theme draws the same ring on buttons and
+   a focused border on fields, so a second outline would double up. */
+.lw-app :focus-visible:where(:not(.lw-mui *)) {
   outline: 2px solid var(--lw-accent-text);
   outline-offset: 2px;
+}
+/* The site's own controls also get a rounded ring. */
+.lw-app :where(:focus-visible:not(.lw-mui *)) {
   border-radius: 4px;
 }
 

@@ -1,5 +1,6 @@
 {
   "usage": "import { useState } from 'react';\nimport { PointerTrail } from './pointer-trail';\n\nexport default function Demo() {\n  const [active, setActive] = useState(true);\n  return (\n    <div style={{ display: 'grid', gap: 10, width: 320, maxWidth: '100%' }}>\n      <PointerTrail active={active} label='Drawing area with a pointer trail'>\n        {active ? 'Move the pointer or drag a finger here.' : 'Trail stopped.'}\n      </PointerTrail>\n      <button\n        type='button'\n        aria-pressed={active}\n        onClick={() => setActive((a) => !a)}\n        style={{\n          justifySelf: 'start',\n          minHeight: 44,\n          padding: '0 16px',\n          border: '1px solid #474747',\n          borderRadius: 8,\n          background: '#121212',\n          color: '#ffffff',\n          font: 'inherit',\n          fontWeight: 600,\n          cursor: 'pointer',\n        }}\n      >\n        {active ? 'Stop trail' : 'Start trail'}\n      </button>\n    </div>\n  );\n}\n",
+  "packages": {},
   "files": [
     {
       "name": "pointer-trail.tsx",

@@ -106,6 +106,18 @@ components/motion/
 
 To add a component, add `items/<slug>/` with the three files and an entry in `catalog.ts`, then raise `EXPECTED_TOTAL`.
 
+### React UI collection
+
+The gallery's second collection holds working UI patterns built with [Material UI](https://mui.com/material-ui/) and the free, MIT-licensed [MUI X Community](https://mui.com/x/introduction/licensing/) packages, plus Layerwake originals. Filter it with the collection switch and the Source menu, or open it directly at `/motion?collection=react-ui` (add `&source=mui` or `&source=original`). Each card says whether it is **Built with MUI** (with links to the MUI pages it builds on) or a **Layerwake original**.
+
+- **Packages:** `@mui/material` 9.6, `@mui/x-data-grid`, `@mui/x-date-pickers`, `@mui/x-charts` and `@mui/x-tree-view` 9.19 (all Community, MIT), `@mui/icons-material`, `@emotion/react` and `@emotion/styled`, and `dayjs` for the date adapter. They work with React 18 and Next.js 15 as installed.
+- **Copying:** each Code tab lists the exact `npm install` line for that entry (worked out from its imports), the theme provider and every helper it needs.
+- **Theme:** `components/motion/shared/mui-theme.tsx` maps Layerwake's tokens to an MUI theme in both modes and follows `<html data-theme>`, so the site's theme switch restyles every example, including menus and popovers in portals. It also turns off transitions and ripples for reduced motion. Inside a gallery stage, dialogs, drawers and snackbars stay within that stage.
+- **Loading:** MUI code loads only when a React UI preview comes into view. The home page and the top of the gallery load none.
+- **Plan:** the planning IDs, slugs, substitutions and batch status are in `docs/react-ui/PLAN.md`.
+
+`npm run verify:react-ui` checks every entry's main interaction in a browser, overlays across a theme switch, touch at phone width, lazy loading, and that every copied example type-checks in an isolated project and runs on its own.
+
 ## Color and theme
 
 Layerwake has two themes, dark and light, with black, white and neutral grays. The accent follows the same idea in both: the highest-contrast ink. In dark that is snow white with near-black labels; in light it is ink black with white labels. Every app-owned color is a token at the top of `app/layerwake.css`, in one dark set (the default) and one light set that `<html data-theme='light'>` switches on.
@@ -152,6 +164,7 @@ Layerwake restyles the browser's real scrollbars with CSS (`app/layerwake.css`):
 | `npm run verify:layerwake` | Browser run of the whole loop against `out/` (needs Playwright, see below)                                                                                                                                                     |
 | `npm run verify:motion`    | Browser run of the Motion Gallery and scrollbars: every preview and code tab, a primary interaction for each component added after the first 24, reduced motion, mobile, and building all 100 copied examples outside the repo |
 | `npm run verify:theme`     | Browser run of the site-wide theme switch: the circle's origin and size, saved choice and first paint, tab sync, reduced motion and failing transitions, rapid clicks, and edits surviving a switch |
+| `npm run verify:react-ui`  | Browser run of the React UI collection: each entry's main interaction, overlays across a theme switch, phone touch, lazy loading, and copied examples type-checked and run outside the repo |
 | `npm run motion:sources`   | Regenerate the gallery's source listing (add `-- --check` to verify)                                                                                                                                                           |
 | `npm run demo:capture`     | Regenerate the bundled demo capture from the live demo page                                                                                                                                                                    |
 
@@ -208,3 +221,5 @@ Please keep the privacy rule intact: a capture must never contain page copy, att
 [MIT](LICENCE.md).
 
 Layerwake was built on top of a fork of [Motion-Primitives](https://github.com/ibelick/motion-primitives) by ibelick, which is MIT licensed. Its site pages and components have been removed, but the project setup and Git history descend from it, so the original copyright notice in `LICENCE.md` is kept.
+
+The React UI collection depends on [Material UI](https://github.com/mui/material-ui) and [MUI X](https://github.com/mui/mui-x) Community packages (MIT, © Call-Em-All and MUI contributors). They are used as packages through their public APIs; no MUI source is copied into this repository. Several entries follow composition patterns shown in MUI's documentation (for example the transfer list and grouped autocomplete), credited on each card through its documentation links. Date handling uses [Day.js](https://github.com/iamkun/dayjs) (MIT).

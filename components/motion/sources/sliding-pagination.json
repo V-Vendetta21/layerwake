@@ -1,5 +1,6 @@
 {
   "usage": "import { useState } from 'react';\nimport { SlidingPagination } from './sliding-pagination';\n\nconst BUOYS = Array.from(\n  { length: 11 },\n  (_, i) =>\n    `Buoy ${String.fromCharCode(65 + i)} · ${(1.2 + i * 0.4).toFixed(1)} nm`\n);\n\nexport default function Demo() {\n  const [page, setPage] = useState({ now: 1, before: 1 });\n  return (\n    <div style={{ width: 300, maxWidth: '100%' }}>\n      <SlidingPagination\n        items={BUOYS}\n        pageSize={4}\n        page={page.now}\n        previousPage={page.before}\n        onPageChange={(next) => setPage((p) => ({ now: next, before: p.now }))}\n        renderItem={(item) => item}\n        label='Buoy list pages'\n      />\n    </div>\n  );\n}\n",
+  "packages": {},
   "files": [
     {
       "name": "sliding-pagination.tsx",

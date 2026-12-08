@@ -1,5 +1,6 @@
 {
   "usage": "import { useEffect, useState } from 'react';\nimport { ProgressRing } from './progress-ring';\n\nexport default function Demo() {\n  const [value, setValue] = useState(0);\n\n  // Animate from empty to the starting value when the demo appears.\n  useEffect(() => {\n    const timer = window.setTimeout(() => setValue(68), 150);\n    return () => window.clearTimeout(timer);\n  }, []);\n\n  return (\n    <div style={{ display: 'grid', gap: 14, justifyItems: 'center' }}>\n      <ProgressRing value={value} label='Fuel level' />\n      <label style={{ display: 'grid', gap: 4, color: '#b8b8b8' }}>\n        Set the level\n        <input\n          type='range'\n          min={0}\n          max={100}\n          value={value}\n          onChange={(event) => setValue(Number(event.target.value))}\n          style={{ width: 200, height: 32, accentColor: '#dce9f7' }}\n        />\n      </label>\n    </div>\n  );\n}\n",
+  "packages": {},
   "files": [
     {
       "name": "progress-ring.tsx",

@@ -43,8 +43,60 @@
 }
 .mgx-filters {
   display: flex;
-  flex-wrap: wrap;
+  flex: 1 1 100%;
+  flex-wrap: nowrap;
   gap: 6px;
+  min-width: 0;
+  /* One row that scrolls sideways, so the sticky bar stays short. */
+  padding: 2px 2px 6px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+}
+.mgx-filters button {
+  flex: none;
+}
+
+/* Collection switch: a segmented control. */
+.mgx-seg {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--lw-line-strong);
+  border-radius: 10px;
+  background: var(--lw-surface);
+}
+.mgx-seg button {
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: 7px;
+  color: var(--lw-text-2);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.mgx-seg button:hover {
+  color: var(--lw-text);
+}
+.mgx-seg button[aria-pressed='true'] {
+  background: var(--lw-accent);
+  color: var(--lw-on-accent);
+}
+.mgx-seg button[aria-pressed='true'] .mgx-filters__n {
+  color: color-mix(in srgb, var(--lw-on-accent) 72%, transparent);
+}
+.mgx-source {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--lw-text-2);
+  font-size: 13px;
+  font-weight: 600;
+}
+.mgx-source select {
+  height: 40px;
+  padding: 0 10px;
+  font-size: 13.5px;
 }
 .mgx-filters button:active {
   background: var(--lw-raised-2);
@@ -123,6 +175,18 @@
 .mgx-entry__head p {
   margin-top: 2px;
   color: var(--lw-text-2);
+}
+/* Where the implementation comes from, with links to upstream docs. */
+.mgx-entry__head .mgx-provenance {
+  margin-top: 6px;
+  color: var(--lw-text-3);
+  font-size: 12px;
+  font-weight: 600;
+}
+.mgx-provenance a {
+  color: var(--lw-accent-text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 .mgx-entry__head .lw-chip {
   flex: none;
@@ -220,6 +284,29 @@
 .mgx-stage > * {
   min-width: 0;
   max-width: 100%;
+}
+/* React UI previews: themed with the site, top-aligned like real UI, and a
+   positioned box their dialogs and snackbars stay inside. */
+.mgx-stage--ui {
+  position: relative;
+  display: block;
+  /* Block children fill the width; centring them would shrink-wrap forms. */
+  place-items: normal;
+  min-height: 420px;
+  padding: 24px 20px;
+  overflow: hidden;
+  text-align: left;
+}
+.mgx-install {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0;
+}
+.mgx-install code {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .mgx-cue {
   display: flex;

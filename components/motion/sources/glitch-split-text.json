@@ -1,5 +1,6 @@
 {
   "usage": "import { useState } from 'react';\nimport { GlitchSplitText } from './glitch-split-text';\n\nexport default function Demo() {\n  const [play, setPlay] = useState(0);\n  return (\n    <div style={{ display: 'grid', gap: 18, justifyItems: 'center' }}>\n      <div style={{ fontSize: 30, fontWeight: 800, color: '#ffffff' }}>\n        <GlitchSplitText text='Signal found' as='h3' playKey={play} />\n      </div>\n      <button\n        type='button'\n        onClick={() => setPlay((n) => n + 1)}\n        style={{\n          minHeight: 44,\n          padding: '0 16px',\n          border: '1px solid #474747',\n          borderRadius: 8,\n          background: '#121212',\n          color: '#ffffff',\n          font: 'inherit',\n          fontWeight: 600,\n          cursor: 'pointer',\n        }}\n      >\n        Glitch again\n      </button>\n    </div>\n  );\n}\n",
+  "packages": {},
   "files": [
     {
       "name": "glitch-split-text.tsx",

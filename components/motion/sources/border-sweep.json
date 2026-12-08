@@ -1,5 +1,6 @@
 {
   "usage": "import { BorderSweep } from './border-sweep';\n\nexport default function Demo() {\n  return (\n    <BorderSweep style={{ width: 280, maxWidth: '100%' }}>\n      <strong style={{ display: 'block', fontSize: 17 }}>Syncing charts</strong>\n      <span style={{ display: 'block', marginTop: 6, color: '#b8b8b8' }}>\n        The edge keeps moving while work is in progress.\n      </span>\n    </BorderSweep>\n  );\n}\n",
+  "packages": {},
   "files": [
     {
       "name": "border-sweep.tsx",

@@ -1,5 +1,6 @@
 {
   "usage": "import { useState } from 'react';\nimport { SegmentedSwitch } from './segmented-switch';\n\nconst UNITS = [\n  { value: 'knots', label: 'Knots' },\n  { value: 'kmh', label: 'km/h' },\n  { value: 'mph', label: 'mph' },\n];\nconst SPEED: Record<string, string> = {\n  knots: '9 kn',\n  kmh: '17 km/h',\n  mph: '10 mph',\n};\n\nexport default function Demo() {\n  const [unit, setUnit] = useState('knots');\n  return (\n    <div style={{ display: 'grid', gap: 14, justifyItems: 'center' }}>\n      <SegmentedSwitch\n        options={UNITS}\n        value={unit}\n        onChange={setUnit}\n        label='Wind speed unit'\n      />\n      <span role='status' style={{ fontSize: 22, fontWeight: 700 }}>\n        {SPEED[unit]}\n      </span>\n    </div>\n  );\n}\n",
+  "packages": {},
   "files": [
     {
       "name": "segmented-switch.tsx",

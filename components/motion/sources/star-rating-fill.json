@@ -1,5 +1,6 @@
 {
   "usage": "import { useState } from 'react';\nimport { StarRatingFill } from './star-rating-fill';\n\nexport default function Demo() {\n  const [rating, setRating] = useState(0);\n  return (\n    <StarRatingFill\n      value={rating}\n      onChange={setRating}\n      label='How was the harbor?'\n    />\n  );\n}\n",
+  "packages": {},
   "files": [
     {
       "name": "star-rating-fill.tsx",

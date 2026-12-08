@@ -1,5 +1,6 @@
 {
   "usage": "import { useState } from 'react';\nimport { DragReorderList } from './drag-reorder-list';\n\nexport default function Demo() {\n  const [stops, setStops] = useState([\n    { id: 'fuel', label: 'Fuel dock' },\n    { id: 'chandlery', label: 'Chandlery' },\n    { id: 'office', label: 'Harbor office' },\n    { id: 'market', label: 'Fish market' },\n  ]);\n  return (\n    <div style={{ width: 300, maxWidth: '100%' }}>\n      <DragReorderList\n        items={stops}\n        onReorder={setStops}\n        label='Errand order'\n      />\n    </div>\n  );\n}\n",
+  "packages": {},
   "files": [
     {
       "name": "drag-reorder-list.tsx",

@@ -1,5 +1,6 @@
 {
   "usage": "import { AnchoredPopover } from './anchored-popover';\n\nexport default function Demo() {\n  return (\n    // The popover stays inside this marked box, flipping or shifting as needed.\n    <div\n      data-popover-boundary=''\n      style={{\n        position: 'relative',\n        display: 'flex',\n        alignItems: 'flex-end',\n        justifyContent: 'space-between',\n        width: 340,\n        maxWidth: '100%',\n        height: 230,\n        padding: 12,\n        border: '1px dashed #474747',\n        borderRadius: 12,\n      }}\n    >\n      <AnchoredPopover label='Wind info' title='Wind information'>\n        <strong style={{ color: '#ffffff' }}>West 12 kn</strong>\n        <span>Gusting 18 kn after 15:00.</span>\n      </AnchoredPopover>\n      <AnchoredPopover label='Tide info' title='Tide information'>\n        <strong style={{ color: '#ffffff' }}>Flooding</strong>\n        <span>High water at 14:20, 4.6 m.</span>\n      </AnchoredPopover>\n    </div>\n  );\n}\n",
+  "packages": {},
   "files": [
     {
       "name": "anchored-popover.tsx",

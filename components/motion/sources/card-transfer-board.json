@@ -1,5 +1,6 @@
 {
   "usage": "import { useState } from 'react';\nimport { CardTransferBoard } from './card-transfer-board';\n\nconst COLUMNS = [\n  { id: 'todo', title: 'To check' },\n  { id: 'done', title: 'Checked' },\n];\n\nexport default function Demo() {\n  const [cards, setCards] = useState([\n    { id: 'a', title: 'Bilge pump', column: 'todo' },\n    { id: 'b', title: 'Nav lights', column: 'todo' },\n    { id: 'c', title: 'Flares', column: 'todo' },\n    { id: 'd', title: 'Anchor', column: 'done' },\n  ]);\n  return (\n    <div style={{ width: 360, maxWidth: '100%' }}>\n      <CardTransferBoard\n        columns={COLUMNS}\n        cards={cards}\n        onMove={(id, column) =>\n          setCards((list) => [\n            ...list.filter((c) => c.id !== id),\n            { ...list.find((c) => c.id === id)!, column },\n          ])\n        }\n      />\n    </div>\n  );\n}\n",
+  "packages": {},
   "files": [
     {
       "name": "card-transfer-board.tsx",

@@ -1,5 +1,6 @@
 {
   "usage": "import { SpringAccordion } from './spring-accordion';\n\nconst ITEMS = [\n  {\n    id: 'gear',\n    title: 'What should I bring?',\n    content: 'Layers, soft-soled shoes and a dry bag.',\n  },\n  {\n    id: 'weather',\n    title: 'What if the weather turns?',\n    content: 'We reschedule at no cost when wind passes 20 knots.',\n  },\n  {\n    id: 'crew',\n    title: 'Is there a crew?',\n    content: 'A skipper and one deckhand sail with every charter.',\n  },\n];\n\nexport default function Demo() {\n  return (\n    <div style={{ width: 340, maxWidth: '100%' }}>\n      <SpringAccordion items={ITEMS} defaultOpen='gear' />\n    </div>\n  );\n}\n",
+  "packages": {},
   "files": [
     {
       "name": "spring-accordion.tsx",

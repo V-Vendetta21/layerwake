@@ -1,5 +1,6 @@
 {
   "usage": "import { useState } from 'react';\nimport { SlideOverSheet } from './slide-over-sheet';\n\nconst button = {\n  minHeight: 44,\n  padding: '0 18px',\n  border: 0,\n  borderRadius: 8,\n  background: '#eaf2fb',\n  color: '#080808',\n  font: 'inherit',\n  fontWeight: 600,\n  cursor: 'pointer',\n} as const;\n\nexport default function Demo() {\n  const [open, setOpen] = useState(false);\n  return (\n    // `contained` keeps the sheet inside this box. Drop it to cover the page.\n    <div\n      style={{\n        position: 'relative',\n        display: 'grid',\n        placeItems: 'center',\n        width: '100%',\n        height: 260,\n        overflow: 'hidden',\n        borderRadius: 12,\n      }}\n    >\n      <button type='button' style={button} onClick={() => setOpen(true)}>\n        Open passage plan\n      </button>\n      <SlideOverSheet\n        open={open}\n        onClose={() => setOpen(false)}\n        title='Passage plan'\n        contained\n      >\n        <p style={{ margin: '0 0 12px' }}>\n          Depart 06:30 on the ebb. Arrive before the afternoon sea breeze.\n        </p>\n        <button type='button' style={button} onClick={() => setOpen(false)}>\n          Confirm\n        </button>\n      </SlideOverSheet>\n    </div>\n  );\n}\n",
+  "packages": {},
   "files": [
     {
       "name": "slide-over-sheet.tsx",

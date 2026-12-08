@@ -1,5 +1,6 @@
 {
   "usage": "import { PeelCornerCard } from './peel-corner-card';\n\nexport default function Demo() {\n  return (\n    <div style={{ width: 280, maxWidth: '100%' }}>\n      <PeelCornerCard\n        toggleLabel='Peel back the corner to see the member offer'\n        hidden={\n          <span>\n            Members\n            <br />\n            save 10%\n          </span>\n        }\n      >\n        <strong style={{ display: 'block', fontSize: 18 }}>\n          Harbor kayak tour\n        </strong>\n        <span style={{ display: 'block', marginTop: 6, color: '#b8b8b8' }}>\n          Two hours along the sea caves. Gear included.\n        </span>\n        <span\n          style={{\n            display: 'block',\n            marginTop: 14,\n            fontSize: 12,\n            color: '#b8b8b8',\n          }}\n        >\n          Lift the corner ↘\n        </span>\n      </PeelCornerCard>\n    </div>\n  );\n}\n",
+  "packages": {},
   "files": [
     {
       "name": "peel-corner-card.tsx",

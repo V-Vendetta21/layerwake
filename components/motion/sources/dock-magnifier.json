@@ -1,5 +1,6 @@
 {
   "usage": "import { useState } from 'react';\nimport { Dock } from './dock-magnifier';\n\nconst NAMES = ['Maps', 'Tides', 'Wind', 'Logbook', 'Radio'];\n\nexport default function Demo() {\n  const [chosen, setChosen] = useState('Maps');\n  const items = NAMES.map((name) => ({\n    id: name,\n    label: name,\n    icon: name[0],\n    onSelect: () => setChosen(name),\n  }));\n  return (\n    <div style={{ display: 'grid', gap: 10, justifyItems: 'center' }}>\n      <Dock items={items} label='Apps' />\n      <span role='status' style={{ color: '#b8b8b8' }}>\n        Open: {chosen}\n      </span>\n    </div>\n  );\n}\n",
+  "packages": {},
   "files": [
     {
       "name": "dock-magnifier.tsx",

@@ -1,5 +1,6 @@
 {
   "usage": "import { ImageFocusLens } from './image-focus-lens';\n\nfunction Chart() {\n  return (\n    <svg viewBox='0 0 320 200' aria-hidden='true'>\n      <rect width='320' height='200' fill='#1b1b1b' />\n      <path\n        d='M30 160 C80 110 110 150 150 100 S230 60 290 40'\n        fill='none'\n        stroke='#dce9f7'\n        strokeWidth='3'\n      />\n      {[\n        [60, 132, 'Buoy 3'],\n        [150, 100, 'Rock'],\n        [230, 62, 'Light'],\n        [290, 40, 'Pier'],\n      ].map(([x, y, t]) => (\n        <g key={String(t)}>\n          <circle cx={Number(x)} cy={Number(y)} r='5' fill='#ededed' />\n          <text x={Number(x) + 8} y={Number(y) - 8} fontSize='9' fill='#ffffff'>\n            {t}\n          </text>\n        </g>\n      ))}\n      <text x='20' y='190' fontSize='7' fill='#b8b8b8'>\n        Depths in metres · not for navigation\n      </text>\n    </svg>\n  );\n}\n\nexport default function Demo() {\n  return (\n    <div style={{ width: 320, maxWidth: '100%' }}>\n      <ImageFocusLens label='Harbor chart with four labelled marks'>\n        <Chart />\n      </ImageFocusLens>\n    </div>\n  );\n}\n",
+  "packages": {},
   "files": [
     {
       "name": "image-focus-lens.tsx",

@@ -1,5 +1,6 @@
 {
   "usage": "import { useState } from 'react';\nimport { SwipeDeck } from './swipe-deck';\n\nconst ANCHORAGES = [\n  { name: 'Seal Cove', note: 'Sand, 4 m. Sheltered from the west.' },\n  { name: 'Gull Point', note: 'Weed over rock. Lunch stop only.' },\n  { name: 'Long Strand', note: 'Sand, 6 m. Swell in a southerly.' },\n  { name: 'Heron Creek', note: 'Mud, 3 m. Dries at springs.' },\n];\n\nexport default function Demo() {\n  const [index, setIndex] = useState(0);\n  return (\n    <div style={{ width: 300, maxWidth: '100%' }}>\n      <SwipeDeck\n        items={ANCHORAGES}\n        index={index}\n        onIndexChange={setIndex}\n        label='Anchorages'\n        renderCard={(a) => (\n          <>\n            <span\n              style={{\n                fontSize: 12,\n                fontWeight: 700,\n                letterSpacing: '0.08em',\n                color: '#dce9f7',\n              }}\n            >\n              ANCHORAGE\n            </span>\n            <strong style={{ display: 'block', margin: '6px 0', fontSize: 20 }}>\n              {a.name}\n            </strong>\n            <span style={{ color: '#b8b8b8' }}>{a.note}</span>\n          </>\n        )}\n      />\n    </div>\n  );\n}\n",
+  "packages": {},
   "files": [
     {
       "name": "swipe-deck.tsx",

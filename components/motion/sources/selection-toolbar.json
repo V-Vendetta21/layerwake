@@ -1,5 +1,6 @@
 {
   "usage": "import { useState } from 'react';\nimport { SelectionToolbar, type Segment } from './selection-toolbar';\n\nconst START: Segment[] = [\n  {\n    text: 'Keep the red marks to port on the way out, and stay well off the shoal at low water.',\n    marks: [],\n  },\n];\n\nexport default function Demo() {\n  const [segments, setSegments] = useState(START);\n  return (\n    <div\n      style={{\n        display: 'grid',\n        gap: 8,\n        width: 330,\n        maxWidth: '100%',\n        paddingTop: 50,\n      }}\n    >\n      <SelectionToolbar\n        segments={segments}\n        onChange={setSegments}\n        label='Pilotage note'\n      />\n      <button\n        type='button'\n        onClick={() => setSegments(START)}\n        style={{\n          justifySelf: 'start',\n          minHeight: 36,\n          padding: '0 10px',\n          border: 0,\n          background: 'none',\n          color: '#dce9f7',\n          font: 'inherit',\n          fontSize: 13,\n          textDecoration: 'underline',\n          cursor: 'pointer',\n        }}\n      >\n        Clear formatting\n      </button>\n    </div>\n  );\n}\n",
+  "packages": {},
   "files": [
     {
       "name": "selection-toolbar.tsx",

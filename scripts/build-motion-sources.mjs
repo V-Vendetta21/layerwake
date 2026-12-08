@@ -20,17 +20,67 @@ const sourcesDir = path.join(motion, 'sources');
 const loadersFile = path.join(motion, 'loaders.generated.ts');
 
 const SHARED_IMPORT = /(['"])\.\.\/\.\.\/shared\/([\w-]+)\1/g;
+const SIBLING_IMPORT = /(['"])\.\/([\w-]+)\1/g;
 
 async function sharedFor(code, seen) {
   const found = [];
   for (const [, , name] of code.matchAll(SHARED_IMPORT)) {
     if (seen.has(name)) continue;
     seen.add(name);
-    const file = `${name}.ts`;
+    // Helpers are .ts, or .tsx when they render (the MUI theme provider).
+    const file = (await readdir(shared)).find(
+      (f) => f === `${name}.ts` || f === `${name}.tsx`
+    );
     const helper = await readFile(path.join(shared, file), 'utf8');
     found.push({ name: file, kind: 'helper', code: helper });
+    // A helper can import another helper beside it ('./name').
+    const siblings = [...helper.matchAll(SIBLING_IMPORT)]
+      .map(([, , sibling]) => `'../../shared/${sibling}'`)
+      .join('\n');
+    found.push(...(await sharedFor(siblings, seen)));
   }
   return found;
+}
+
+const rootPackage = JSON.parse(
+  await readFile(path.join(root, 'package.json'), 'utf8')
+);
+const BARE_IMPORT =
+  /(?:from|import)\s+['"]((?:@[\w.-]+\/)?\w[\w.-]*)(?:\/[^'"]*)?['"]/g;
+// Packages the documented installs need even though no file imports them.
+const PEERS = {
+  '@mui/material': ['@emotion/react', '@emotion/styled'],
+  '@mui/x-data-grid': ['@mui/material', '@emotion/react', '@emotion/styled'],
+  '@mui/x-date-pickers': [
+    '@mui/material',
+    '@emotion/react',
+    '@emotion/styled',
+    'dayjs',
+  ],
+  '@mui/x-charts': ['@mui/material', '@emotion/react', '@emotion/styled'],
+  '@mui/x-tree-view': ['@mui/material', '@emotion/react', '@emotion/styled'],
+  '@mui/icons-material': ['@mui/material'],
+};
+
+/** npm packages the copied files need, besides React, with their ranges. */
+function packagesFor(codes) {
+  const names = new Set();
+  for (const code of codes)
+    for (const [, name] of code.matchAll(BARE_IMPORT))
+      if (!['react', 'react-dom'].includes(name)) {
+        names.add(name);
+        for (const peer of PEERS[name] ?? []) names.add(peer);
+      }
+  const out = {};
+  for (const name of [...names].sort()) {
+    const range = rootPackage.dependencies?.[name];
+    if (!range)
+      throw new Error(
+        `Copied code imports ${name}, which is not a dependency.`
+      );
+    out[name] = range;
+  }
+  return out;
 }
 
 const localise = (code) =>
@@ -48,8 +98,14 @@ export async function collectSources() {
         kind: 'component',
         code: await read(`${slug}.tsx`),
       },
-      { name: `${slug}.css`, kind: 'css', code: await read(`${slug}.css`) },
     ];
+    // MUI-based entries style through the theme and may have no CSS file.
+    if (names.includes(`${slug}.css`))
+      files.push({
+        name: `${slug}.css`,
+        kind: 'css',
+        code: await read(`${slug}.css`),
+      });
     for (const name of names) {
       if ([`${slug}.tsx`, `${slug}.css`, 'demo.tsx'].includes(name)) continue;
       // usage-*.tsx files are examples to copy from, not files to copy along.
@@ -57,10 +113,13 @@ export async function collectSources() {
       files.push({ name, kind, code: await read(name) });
     }
     const seen = new Set();
-    for (const file of [...files])
-      files.push(...(await sharedFor(file.code, seen)));
+    const usage = await read('demo.tsx');
+    // The usage example's imports count too: MUI demos import the theme.
+    for (const code of [...files.map((f) => f.code), usage])
+      files.push(...(await sharedFor(code, seen)));
     out[slug] = {
-      usage: await read('demo.tsx'),
+      usage: localise(usage),
+      packages: packagesFor([usage, ...files.map((file) => file.code)]),
       files: files.map((file) => ({ ...file, code: localise(file.code) })),
     };
   }

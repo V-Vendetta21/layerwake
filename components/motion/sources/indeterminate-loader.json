@@ -1,5 +1,6 @@
 {
   "usage": "import { useState } from 'react';\nimport { IndeterminateLoader } from './indeterminate-loader';\n\nconst button = {\n  minHeight: 44,\n  padding: '0 16px',\n  border: '1px solid #474747',\n  borderRadius: 8,\n  background: '#121212',\n  color: '#ffffff',\n  font: 'inherit',\n  fontWeight: 600,\n  cursor: 'pointer',\n} as const;\n\nexport default function Demo() {\n  const [active, setActive] = useState(true);\n  return (\n    <div style={{ display: 'grid', gap: 16, width: 300, maxWidth: '100%' }}>\n      <IndeterminateLoader label='Syncing charts' active={active} />\n      <div style={{ display: 'flex', gap: 8 }}>\n        <button\n          type='button'\n          style={button}\n          onClick={() => setActive(true)}\n          disabled={active}\n        >\n          Start\n        </button>\n        <button\n          type='button'\n          style={button}\n          onClick={() => setActive(false)}\n          disabled={!active}\n        >\n          Finish\n        </button>\n      </div>\n    </div>\n  );\n}\n",
+  "packages": {},
   "files": [
     {
       "name": "indeterminate-loader.tsx",

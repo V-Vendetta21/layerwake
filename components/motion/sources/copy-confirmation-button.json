@@ -1,5 +1,6 @@
 {
   "usage": "import { useState } from 'react';\nimport { CopyConfirmationButton } from './copy-confirmation-button';\n\nconst CODE = 'BERTH-B14';\nconst blocked = () => Promise.reject(new Error('Simulated: clipboard blocked'));\n\nexport default function Demo() {\n  const [fail, setFail] = useState(false);\n  return (\n    <div style={{ display: 'grid', gap: 12, justifyItems: 'center' }}>\n      <code\n        style={{\n          padding: '6px 12px',\n          border: '1px solid #303030',\n          borderRadius: 8,\n          background: '#121212',\n          fontSize: 18,\n        }}\n      >\n        {CODE}\n      </code>\n      <CopyConfirmationButton\n        text={CODE}\n        label='Copy berth code'\n        copy={fail ? blocked : undefined}\n      />\n      <label\n        style={{\n          display: 'flex',\n          alignItems: 'center',\n          gap: 8,\n          minHeight: 40,\n          color: '#b8b8b8',\n          fontSize: 13,\n        }}\n      >\n        <input\n          type='checkbox'\n          checked={fail}\n          onChange={(e) => setFail(e.target.checked)}\n        />\n        Simulate a blocked clipboard\n      </label>\n    </div>\n  );\n}\n",
+  "packages": {},
   "files": [
     {
       "name": "copy-confirmation-button.tsx",

@@ -1,5 +1,6 @@
 {
   "usage": "import { useState } from 'react';\nimport { CheckmarkDraw } from './checkmark-draw';\n\nexport default function Demo() {\n  const [done, setDone] = useState(false);\n  return (\n    <div style={{ display: 'grid', gap: 14, justifyItems: 'center' }}>\n      <CheckmarkDraw done={done} label='Mooring paid for 3 nights' />\n      <button\n        type='button'\n        onClick={() => setDone((d) => !d)}\n        style={{\n          minHeight: 44,\n          padding: '0 16px',\n          border: 0,\n          borderRadius: 8,\n          background: done ? '#eaf2fb' : '#eaf2fb',\n          color: '#080808',\n          font: 'inherit',\n          fontWeight: 600,\n          cursor: 'pointer',\n        }}\n      >\n        {done ? 'Reset' : 'Pay mooring fee'}\n      </button>\n    </div>\n  );\n}\n",
+  "packages": {},
   "files": [
     {
       "name": "checkmark-draw.tsx",

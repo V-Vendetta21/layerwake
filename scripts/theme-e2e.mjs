@@ -21,6 +21,16 @@ const check = (name, ok, detail = '') => {
 };
 
 const KEY = 'layerwake.theme';
+// Every registry entry, in both collections, has exactly one slug line.
+const TOTAL = (
+  await Promise.all(
+    ['catalog.ts', 'catalog-react-ui.ts'].map((file) =>
+      readFile(path.join(root, 'components/motion', file), 'utf8')
+    )
+  )
+)
+  .join('\n')
+  .match(/^\s+slug: '/gm).length;
 const served = process.argv[2] ? null : await serveOut();
 const base = process.argv[2] ?? served.base;
 const tmp = await mkdtemp(path.join(os.tmpdir(), 'layerwake-theme-'));
@@ -685,9 +695,11 @@ try {
     const context = await open();
     const page = await visit(context, '/motion');
     check(
-      'the gallery still lists exactly 100 components',
-      (await page.locator('.mgx-entry').count()) === 100 &&
-        /Showing 100 of 100/.test(await page.locator('.mgx-count').innerText())
+      `the gallery still lists all ${TOTAL} components`,
+      (await page.locator('.mgx-entry').count()) === TOTAL &&
+        new RegExp(`Showing ${TOTAL} of ${TOTAL}`).test(
+          await page.locator('.mgx-count').innerText()
+        )
     );
     await page.getByRole('searchbox').fill('dark mode');
     check(

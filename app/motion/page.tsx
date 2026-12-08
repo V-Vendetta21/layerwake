@@ -1,14 +1,14 @@
 import type { Metadata } from 'next';
 import { WaveBackdrop } from '@/components/layerwake/backdrop';
 import { SiteNav } from '@/components/layerwake/site-nav';
-import { CATALOG } from '@/components/motion/catalog';
+import { CATALOG, MOTION_TOTAL } from '@/components/motion/catalog';
 import { MotionGallery } from '@/components/motion/gallery';
 import './motion.css';
 
 export const metadata: Metadata = {
-  title: 'Motion Gallery — Layerwake',
+  title: 'Component Gallery — Layerwake',
   description:
-    'Small, reusable React motion components with live previews and copyable source.',
+    'Reusable React components with live previews and copyable source: motion components, and UI patterns built with Material UI and MUI X Community.',
 };
 
 export default function MotionPage() {
@@ -24,12 +24,14 @@ export default function MotionPage() {
       />
       <main>
         <header className='mgx-hero'>
-          <h1>{CATALOG.length} motion components you can copy</h1>
+          <h1>{CATALOG.length} React components you can copy</h1>
           <p>
-            Each one is a React file and a CSS file, sometimes with a small
-            helper, and nothing to install beyond React. Try it in Preview, then
-            take the source from Code. Every component respects reduced-motion
-            settings.
+            Two collections: Motion, {MOTION_TOTAL} animated components that
+            need nothing beyond React, and React UI, working patterns built with
+            Material UI and MUI X Community plus Layerwake originals. Try each
+            in Preview, then take the exact source, its dependencies and setup
+            from Code. Everything follows the site theme and respects
+            reduced-motion settings.
           </p>
         </header>
         <MotionGallery />

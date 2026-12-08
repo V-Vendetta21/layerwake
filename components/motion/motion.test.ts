@@ -2,7 +2,15 @@ import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { collectSources } from '../../scripts/build-motion-sources.mjs';
-import { CATALOG, CATEGORIES, EXPECTED_TOTAL } from './catalog';
+import {
+  CATALOG,
+  CATEGORIES,
+  COLLECTIONS,
+  EXPECTED_TOTAL,
+  MOTION_TOTAL,
+  collectionOf,
+} from './catalog';
+import rootPackage from '../../package.json';
 import type { MotionSource } from './types';
 
 const items = path.join(__dirname, 'items');
@@ -22,6 +30,25 @@ describe('motion gallery registry', () => {
     expect(slugs).toHaveLength(EXPECTED_TOTAL);
   });
 
+  it('keeps the Motion collection at 100 and puts every category in a collection', () => {
+    expect(CATALOG.filter((e) => collectionOf(e) === 'motion')).toHaveLength(
+      MOTION_TOTAL
+    );
+    const ids = COLLECTIONS.map((c) => c.id);
+    for (const c of CATEGORIES) expect(ids, c.id).toContain(c.collection);
+  });
+
+  it('labels where every React UI entry comes from, and links MUI docs', () => {
+    for (const entry of CATALOG.filter((e) => collectionOf(e) === 'react-ui')) {
+      expect(['mui', 'original'], entry.slug).toContain(entry.source);
+      if (entry.source === 'mui') {
+        expect(entry.docs?.length, entry.slug).toBeGreaterThan(0);
+        for (const doc of entry.docs!)
+          expect(doc.href, entry.slug).toMatch(/^https:\/\/mui\.com\//);
+      }
+    }
+  });
+
   it('has unique slugs and names', () => {
     expect(new Set(CATALOG.map((e) => e.slug)).size).toBe(CATALOG.length);
     expect(new Set(CATALOG.map((e) => e.name)).size).toBe(CATALOG.length);
@@ -32,8 +59,11 @@ describe('motion gallery registry', () => {
     for (const { slug } of CATALOG) {
       const files = readdirSync(path.join(items, slug));
       expect(files, slug).toEqual(
-        expect.arrayContaining(['demo.tsx', `${slug}.tsx`, `${slug}.css`])
+        expect.arrayContaining(['demo.tsx', `${slug}.tsx`])
       );
+      // Motion components carry their own CSS; MUI ones style through the theme.
+      if (collectionOf(CATALOG.find((e) => e.slug === slug)!) === 'motion')
+        expect(files, slug).toContain(`${slug}.css`);
       expect(loaders, slug).toContain(
         `'${slug}': lazy(() => import('./items/${slug}/demo'))`
       );
@@ -60,23 +90,34 @@ describe('motion gallery sources', () => {
     for (const slug of slugs) expect(listing(slug), slug).toEqual(fresh[slug]);
   });
 
-  it('keeps every copied component free of Layerwake and third-party imports', () => {
+  it('keeps copied code to its own files, React and the packages it declares', () => {
+    const deps = rootPackage.dependencies as Record<string, string>;
     for (const slug of slugs) {
-      const { usage, files } = listing(slug);
+      const { usage, files, packages } = listing(slug);
       const names = files.map((f) => f.name.replace(/\.(tsx?|css)$/, ''));
+      for (const [name, range] of Object.entries(packages))
+        expect(deps[name], `${slug}: ${name}`).toBe(range);
+      if (collectionOf(CATALOG.find((e) => e.slug === slug)!) === 'motion')
+        expect(packages, slug).toEqual({});
       for (const code of [usage, ...files.map((f) => f.code)]) {
         const imports = [
           ...code.matchAll(/from '([^']+)'|import '([^']+)'/g),
         ].map((m) => m[1] ?? m[2]);
         for (const source of imports) {
           if (source === 'react' || source === 'react-dom') continue;
+          if (!source.startsWith('.')) {
+            const pkg = source.match(/^(@[^/]+\/)?[^/]+/)![0];
+            expect(Object.keys(packages), `${slug}: ${source}`).toContain(pkg);
+            continue;
+          }
           expect(source, `${slug}: ${source}`).toMatch(/^\.\//);
           const local = source.slice(2).replace(/\.css$/, '');
           expect(names, `${slug}: ${source}`).toContain(local);
         }
       }
       const component = files.find((f) => f.kind === 'component')!;
-      expect(component.code, slug).toContain(`import './${slug}.css'`);
+      if (files.some((f) => f.kind === 'css'))
+        expect(component.code, slug).toContain(`import './${slug}.css'`);
       for (const file of files)
         expect(file.code, slug).not.toMatch(/--lw-|url\(|@import|shared\//);
     }

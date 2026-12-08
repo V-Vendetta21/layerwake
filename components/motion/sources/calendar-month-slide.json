@@ -1,5 +1,6 @@
 {
   "usage": "import { useState } from 'react';\nimport { CalendarMonthSlide } from './calendar-month-slide';\n\nexport default function Demo() {\n  const [date, setDate] = useState<Date | null>(new Date(2026, 10, 14));\n  return (\n    <div style={{ display: 'grid', gap: 8, width: 300, maxWidth: '100%' }}>\n      <CalendarMonthSlide\n        value={date}\n        onChange={setDate}\n        label='Departure date'\n      />\n      <span role='status' style={{ color: '#b8b8b8', fontSize: 13 }}>\n        Departure:{' '}\n        {date\n          ? date.toLocaleDateString(undefined, {\n              weekday: 'long',\n              day: 'numeric',\n              month: 'long',\n              year: 'numeric',\n            })\n          : 'none'}\n      </span>\n    </div>\n  );\n}\n",
+  "packages": {},
   "files": [
     {
       "name": "calendar-month-slide.tsx",

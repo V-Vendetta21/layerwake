@@ -1,5 +1,6 @@
 {
   "usage": "import { useState } from 'react';\nimport { ResizableSplitPane } from './resizable-split-pane';\n\nexport default function Demo() {\n  const [split, setSplit] = useState(40);\n  return (\n    <div style={{ display: 'grid', gap: 10, width: 360, maxWidth: '100%' }}>\n      <ResizableSplitPane\n        value={split}\n        onChange={setSplit}\n        label='Resize chart and notes'\n        start={\n          <>\n            <strong>Chart</strong>\n            <p style={{ margin: '6px 0 0', color: '#b8b8b8', fontSize: 13 }}>\n              Approach from the south-west.\n            </p>\n          </>\n        }\n        end={\n          <>\n            <strong>Notes</strong>\n            <p style={{ margin: '6px 0 0', color: '#b8b8b8', fontSize: 13 }}>\n              Watch for pots near the green buoy.\n            </p>\n          </>\n        }\n      />\n      <span style={{ color: '#b8b8b8', fontSize: 13 }}>\n        Split: {split}% / {100 - split}% (20–80% allowed)\n      </span>\n    </div>\n  );\n}\n",
+  "packages": {},
   "files": [
     {
       "name": "resizable-split-pane.tsx",

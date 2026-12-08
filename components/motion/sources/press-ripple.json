@@ -1,5 +1,6 @@
 {
   "usage": "import { useState } from 'react';\nimport { RippleButton } from './press-ripple';\n\nexport default function Demo() {\n  const [count, setCount] = useState(0);\n  return (\n    <div style={{ display: 'grid', gap: 12, justifyItems: 'center' }}>\n      <RippleButton onClick={() => setCount((c) => c + 1)}>\n        Ring the bell\n      </RippleButton>\n      <span role='status' style={{ color: '#b8b8b8' }}>\n        Rung {count} {count === 1 ? 'time' : 'times'}\n      </span>\n    </div>\n  );\n}\n",
+  "packages": {},
   "files": [
     {
       "name": "press-ripple.tsx",

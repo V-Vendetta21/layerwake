@@ -1,21 +1,72 @@
-import type { CatalogEntry, MotionCategory } from './types';
+import { REACT_UI } from './catalog-react-ui';
+import type { CatalogEntry, MotionCategory, MotionCollection } from './types';
 
-/** The number of components the gallery is expected to ship. */
-export const EXPECTED_TOTAL = 100;
+/**
+ * The number of components the gallery is expected to ship: the 100 in the
+ * Motion collection plus the React UI entries built so far.
+ */
+export const MOTION_TOTAL = 100;
+export const EXPECTED_TOTAL = MOTION_TOTAL + REACT_UI.length;
 
-export const CATEGORIES: { id: MotionCategory; label: string }[] = [
-  { id: 'text', label: 'Text and typography' },
-  { id: 'cards', label: 'Cards and depth' },
-  { id: 'buttons', label: 'Buttons and actions' },
-  { id: 'navigation', label: 'Navigation and overlays' },
-  { id: 'layout', label: 'Layout and manipulation' },
-  { id: 'status', label: 'Status and feedback' },
-  { id: 'scroll', label: 'Scroll-driven' },
-  { id: 'data', label: 'Data and diagrams' },
-  { id: 'inputs', label: 'Inputs and controls' },
-  { id: 'ambient', label: 'Ambient and showcase' },
-  { id: 'patterns', label: 'Finished patterns' },
+export const COLLECTIONS: { id: MotionCollection; label: string }[] = [
+  { id: 'motion', label: 'Motion' },
+  { id: 'react-ui', label: 'React UI' },
 ];
+
+export const CATEGORIES: {
+  id: MotionCategory;
+  label: string;
+  collection: MotionCollection;
+}[] = [
+  { id: 'text', label: 'Text and typography', collection: 'motion' },
+  { id: 'cards', label: 'Cards and depth', collection: 'motion' },
+  { id: 'buttons', label: 'Buttons and actions', collection: 'motion' },
+  { id: 'navigation', label: 'Navigation and overlays', collection: 'motion' },
+  { id: 'layout', label: 'Layout and manipulation', collection: 'motion' },
+  { id: 'status', label: 'Status and feedback', collection: 'motion' },
+  { id: 'scroll', label: 'Scroll-driven', collection: 'motion' },
+  { id: 'data', label: 'Data and diagrams', collection: 'motion' },
+  { id: 'inputs', label: 'Inputs and controls', collection: 'motion' },
+  { id: 'ambient', label: 'Ambient and showcase', collection: 'motion' },
+  { id: 'patterns', label: 'Finished patterns', collection: 'motion' },
+  { id: 'ui-search', label: 'Search and data entry', collection: 'react-ui' },
+  {
+    id: 'ui-selection',
+    label: 'Selection and filtering',
+    collection: 'react-ui',
+  },
+  { id: 'ui-forms', label: 'Forms and editing', collection: 'react-ui' },
+  {
+    id: 'ui-collections',
+    label: 'Collections and content',
+    collection: 'react-ui',
+  },
+  {
+    id: 'ui-navigation',
+    label: 'Navigation and app structure',
+    collection: 'react-ui',
+  },
+  { id: 'ui-feedback', label: 'Feedback and overlays', collection: 'react-ui' },
+  { id: 'ui-tables', label: 'Tables and analytics', collection: 'react-ui' },
+  {
+    id: 'ui-dates',
+    label: 'Dates, time and hierarchy',
+    collection: 'react-ui',
+  },
+  {
+    id: 'ui-tools',
+    label: 'Tools for designers and builders',
+    collection: 'react-ui',
+  },
+  { id: 'ui-patterns', label: 'Application patterns', collection: 'react-ui' },
+];
+
+const COLLECTION_OF = Object.fromEntries(
+  CATEGORIES.map((c) => [c.id, c.collection])
+) as Record<MotionCategory, MotionCollection>;
+
+export const collectionOf = (entry: CatalogEntry): MotionCollection =>
+  COLLECTION_OF[entry.category];
 
 const PLAYS = 'Plays on entry. Use Replay to see it again.';
 const LOOPS = 'Runs on its own while in view. Use Pause to stop it.';
@@ -946,4 +997,6 @@ export const CATALOG: CatalogEntry[] = [
     cue: 'Drag in any direction across the canvas, or use the checkboxes.',
     replays: false,
   },
+  /* --------------------------------------------- React UI collection */
+  ...REACT_UI,
 ];

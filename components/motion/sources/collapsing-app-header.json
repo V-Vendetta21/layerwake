@@ -1,5 +1,6 @@
 {
   "usage": "import { useState } from 'react';\nimport { CollapsingAppHeader } from './collapsing-app-header';\n\nconst LINES = [\n  'Scroll this page. The header condenses into a toolbar and the Log entry button stays put.',\n  '06:30 · Slipped the mooring on the last of the flood.',\n  '07:10 · Cleared the breakwater, main up, one reef.',\n  '08:45 · Dolphins off the port bow for ten minutes.',\n  '10:20 · Wind backing south-west, shaking out the reef.',\n  '12:00 · Lunch at anchor in Seal Cove.',\n  '14:30 · Under way again, beam reach.',\n  '17:05 · Alongside, lines made fast.',\n];\n\nexport default function Demo() {\n  const [entries, setEntries] = useState(0);\n  return (\n    <div style={{ width: 340, maxWidth: '100%' }}>\n      <CollapsingAppHeader\n        label='Logbook page'\n        title='Logbook'\n        subtitle={`Tuesday · ${entries} new ${entries === 1 ? 'entry' : 'entries'}`}\n        action={\n          <button type='button' onClick={() => setEntries((n) => n + 1)}>\n            Log entry\n          </button>\n        }\n      >\n        {LINES.map((l) => (\n          <p key={l}>{l}</p>\n        ))}\n      </CollapsingAppHeader>\n    </div>\n  );\n}\n",
+  "packages": {},
   "files": [
     {
       "name": "collapsing-app-header.tsx",

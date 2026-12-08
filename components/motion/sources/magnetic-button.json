@@ -1,5 +1,6 @@
 {
   "usage": "import { MagneticButton } from './magnetic-button';\n\nexport default function Demo() {\n  return (\n    <div style={{ padding: 24 }}>\n      <MagneticButton strength={0.4} max={12}>\n        Cast off\n      </MagneticButton>\n    </div>\n  );\n}\n",
+  "packages": {},
   "files": [
     {
       "name": "magnetic-button.tsx",

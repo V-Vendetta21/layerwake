@@ -1,5 +1,6 @@
 {
   "usage": "import { useState } from 'react';\nimport { NestedMenuDrilldown } from './nested-menu-drilldown';\n\nconst MENU = [\n  {\n    id: 'display',\n    label: 'Display',\n    children: [\n      { id: 'night', label: 'Night mode' },\n      {\n        id: 'units',\n        label: 'Units',\n        children: [\n          { id: 'metric', label: 'Metres' },\n          { id: 'imperial', label: 'Feet' },\n        ],\n      },\n    ],\n  },\n  {\n    id: 'alarms',\n    label: 'Alarms',\n    children: [\n      { id: 'anchor', label: 'Anchor drag' },\n      { id: 'depth', label: 'Shallow water' },\n    ],\n  },\n  { id: 'about', label: 'About this chartplotter' },\n];\n\nexport default function Demo() {\n  const [chosen, setChosen] = useState('Nothing chosen yet.');\n  return (\n    <div\n      style={{\n        display: 'grid',\n        gap: 10,\n        justifyItems: 'start',\n        width: 300,\n        minHeight: 230,\n      }}\n    >\n      <NestedMenuDrilldown\n        label='Settings'\n        items={MENU}\n        onSelect={(path) => setChosen(`Chose: ${path.join(' › ')}`)}\n      />\n      <span\n        role='status'\n        style={{ marginTop: 180, color: '#b8b8b8', fontSize: 13 }}\n      >\n        {chosen}\n      </span>\n    </div>\n  );\n}\n",
+  "packages": {},
   "files": [
     {
       "name": "nested-menu-drilldown.tsx",
