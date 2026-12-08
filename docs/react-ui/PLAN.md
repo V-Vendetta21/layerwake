@@ -65,31 +65,31 @@ Planning IDs come from the brief. Each maps to one registry slug in `components/
 | 48 | Accessible Shortcut Help | `accessible-shortcut-help` | ui-navigation | Dialog, Table, Chip | Built with MUI | 2 | done |
 | 49 | Navigation Rail with Details | `navigation-rail-details` | ui-navigation | List, Tooltip, Divider | Built with MUI | 2 | done |
 | 50 | Contextual Speed Dial | `contextual-speed-dial` | ui-navigation | SpeedDial, Tooltip | Built with MUI | 2 | done |
-| 51 | Async Confirmation Dialog | `async-confirmation-dialog` | ui-feedback | Dialog, Button, Alert | Built with MUI | 3 | planned |
-| 52 | Unsaved Changes Dialog | `unsaved-changes-dialog` | ui-feedback | Dialog, Alert | Built with MUI | 3 | planned |
-| 53 | Reversible Bulk Action | `reversible-bulk-action` | ui-feedback | Snackbar, Alert, Table | Built with MUI | 3 | planned |
-| 54 | Retryable Content Boundary | `retryable-content-boundary` | ui-feedback | Alert, Skeleton, Button | Built with MUI | 3 | planned |
-| 55 | Empty Results Recovery | `empty-results-recovery` | ui-feedback | Paper, Typography, Button | Built with MUI | 3 | planned |
-| 56 | Scheduled Notice Banner | `scheduled-notice-banner` | ui-feedback | Alert, Collapse | Built with MUI | 3 | planned |
-| 57 | Status History Popover | `status-history-popover` | ui-feedback | Chip, Popover, List | Built with MUI | 3 | planned |
-| 58 | Session Expiry Warning (replaces Multi-Task Progress Panel) | `session-expiry-warning` | ui-patterns | original: Dialog, LinearProgress | Layerwake original | 3 | planned |
-| 59 | Guided Feature Tour | `guided-feature-tour` | ui-feedback | Popper, Paper, Button | Built with MUI | 3 | planned |
-| 60 | Keyboard Help Tooltip | `keyboard-help-tooltip` | ui-feedback | Tooltip, IconButton | Built with MUI | 3 | planned |
-| 61 | Searchable Records Grid | `searchable-records-grid` | ui-tables | Community DataGrid | Built with MUI | 3 | planned |
-| 62 | Editable Inventory Grid | `editable-inventory-grid` | ui-tables | Community DataGrid | Built with MUI | 3 | planned |
-| 63 | Detail Expansion Table | `detail-expansion-table` | ui-tables | Table, Collapse | Built with MUI | 3 | planned |
-| 64 | Density and Columns Toolbar | `density-columns-toolbar` | ui-tables | Table, Checkbox, ToggleButtonGroup | Built with MUI | 3 | planned |
-| 65 | KPI and Sparkline Card | `kpi-sparkline-card` | ui-tables | Community SparkLineChart, Card | Built with MUI | 3 | planned |
-| 66 | Selectable Donut Breakdown | `selectable-donut-breakdown` | ui-tables | Community PieChart, List | Built with MUI | 3 | planned |
-| 67 | Distribution Explorer | `distribution-explorer` | ui-tables | Community BarChart, Select | Built with MUI | 3 | planned |
-| 68 | Metric Relationship Plot | `metric-relationship-plot` | ui-tables | Community ScatterChart, Select | Built with MUI | 3 | planned |
-| 69 | Goal and Forecast Panel | `goal-forecast-panel` | ui-tables | Community Gauge, LinearProgress | Built with MUI | 3 | planned |
-| 70 | Time-Series Comparison | `time-series-comparison` | ui-tables | Community LineChart, Checkbox | Built with MUI | 3 | planned |
-| 71 | Availability Date Picker | `availability-date-picker` | ui-dates | Community DatePicker | Built with MUI | 3 | planned |
-| 72 | Appointment Time Picker | `appointment-time-picker` | ui-dates | Community TimePicker | Built with MUI | 3 | planned |
-| 73 | Publication Date and Time | `publication-date-time` | ui-dates | Community DateTimePicker | Built with MUI | 3 | planned |
-| 74 | Start and End Date Fields | `start-end-date-fields` | ui-dates | Two Community DatePickers | Built with MUI | 3 | planned |
-| 75 | Recurrence Rule Editor | `recurrence-rule-editor` | ui-dates | Select, Checkbox, TextField | Built with MUI | 3 | planned |
+| 51 | Async Confirmation Dialog | `async-confirmation-dialog` | ui-feedback | Dialog, Button, Alert | Built with MUI | 3 | done |
+| 52 | Unsaved Changes Dialog | `unsaved-changes-dialog` | ui-feedback | Dialog, Alert | Built with MUI | 3 | done |
+| 53 | Reversible Bulk Action | `reversible-bulk-action` | ui-feedback | Snackbar, Alert, Table | Built with MUI | 3 | done |
+| 54 | Retryable Content Boundary | `retryable-content-boundary` | ui-feedback | Alert, Skeleton, Button | Built with MUI | 3 | done |
+| 55 | Empty Results Recovery | `empty-results-recovery` | ui-feedback | Paper, Typography, Button | Built with MUI | 3 | done |
+| 56 | Scheduled Notice Banner | `scheduled-notice-banner` | ui-feedback | Alert, Collapse | Built with MUI | 3 | done |
+| 57 | Status History Popover | `status-history-popover` | ui-feedback | Chip, Popover, List | Built with MUI | 3 | done |
+| 58 | Session Expiry Warning (replaces Multi-Task Progress Panel) | `session-expiry-warning` | ui-patterns | original: Dialog, LinearProgress | Layerwake original | 3 | done |
+| 59 | Guided Feature Tour | `guided-feature-tour` | ui-feedback | Popper, Paper, Button | Built with MUI | 3 | done |
+| 60 | Keyboard Help Tooltip | `keyboard-help-tooltip` | ui-feedback | Tooltip, IconButton | Built with MUI | 3 | done |
+| 61 | Searchable Records Grid | `searchable-records-grid` | ui-tables | Community DataGrid | Built with MUI | 3 | done |
+| 62 | Editable Inventory Grid | `editable-inventory-grid` | ui-tables | Community DataGrid | Built with MUI | 3 | done |
+| 63 | Detail Expansion Table | `detail-expansion-table` | ui-tables | Table, Collapse | Built with MUI | 3 | done |
+| 64 | Density and Columns Toolbar | `density-columns-toolbar` | ui-tables | Table, Checkbox, ToggleButtonGroup | Built with MUI | 3 | done |
+| 65 | KPI and Sparkline Card | `kpi-sparkline-card` | ui-tables | Community SparkLineChart, Card | Built with MUI | 3 | done |
+| 66 | Selectable Donut Breakdown | `selectable-donut-breakdown` | ui-tables | Community PieChart, List | Built with MUI | 3 | done |
+| 67 | Distribution Explorer | `distribution-explorer` | ui-tables | Community BarChart, Select | Built with MUI | 3 | done |
+| 68 | Metric Relationship Plot | `metric-relationship-plot` | ui-tables | Community ScatterChart, Select | Built with MUI | 3 | done |
+| 69 | Goal and Forecast Panel | `goal-forecast-panel` | ui-tables | Community Gauge, LinearProgress | Built with MUI | 3 | done |
+| 70 | Time-Series Comparison | `time-series-comparison` | ui-tables | Community LineChart, Checkbox | Built with MUI | 3 | done |
+| 71 | Availability Date Picker | `availability-date-picker` | ui-dates | Community DatePicker | Built with MUI | 3 | done |
+| 72 | Appointment Time Picker | `appointment-time-picker` | ui-dates | Community TimePicker | Built with MUI | 3 | done |
+| 73 | Publication Date and Time | `publication-date-time` | ui-dates | Community DateTimePicker | Built with MUI | 3 | done |
+| 74 | Start and End Date Fields | `start-end-date-fields` | ui-dates | Two Community DatePickers | Built with MUI | 3 | done |
+| 75 | Recurrence Rule Editor | `recurrence-rule-editor` | ui-dates | Select, Checkbox, TextField | Built with MUI | 3 | done |
 | 76 | Timezone Comparison Picker | `timezone-comparison-picker` | ui-dates | Autocomplete, List | Built with MUI | 4 | planned |
 | 77 | Resource Tree Browser | `resource-tree-browser` | ui-dates | Community Tree View | Built with MUI | 4 | planned |
 | 78 | Searchable Taxonomy Picker | `searchable-taxonomy-picker` | ui-dates | Community Tree View, TextField | Built with MUI | 4 | planned |
